@@ -2366,4 +2366,232 @@ function startPlayerMode(code) {
   pendingPlayerName = null;
   lastWalletBalance = null;
   joinSourceImg = null;
-  pendingJoinAvatarImg = null
+  pendingJoinAvatarImg = null;
+  selectedJoinAvatar = randomAvatar();
+
+  document.getElementById('joinGameCodeLabel').textContent = code;
+  renderAvatarGrid('joinAvatarGrid', selectedJoinAvatar, 'selectJoinAvatar');
+  renderJoinPreview();
+  showScreen('screen-player-join');
+  document.getElementById('joinStatus').textContent = 'Подключение к игре...';
+
+  initMQTT();
+}
+
+function sendJoinMessage() {
+  if (!mqtt || !mqtt.connected || !pendingPlayerName || !myPlayerId) return;
+  mqtt.publish(TOPIC_PREFIX + gameCode + '/join', JSON.stringify({
+    id: myPlayerId,
+    name: pendingPlayerName,
+    avatar: pendingPlayerAvatar || selectedJoinAvatar || randomAvatar(),
+    avatarImg: pendingJoinAvatarImg || null
+  }), false);
+}
+
+function registerPlayer() {
+  vibrate(20);
+  const name = document.getElementById('playerNameInput').value.trim();
+  if (!name) { showToast('Введите имя', 'error'); return; }
+  pendingPlayerName = name;
+  pendingPlayerAvatar = selectedJoinAvatar || randomAvatar();
+
+  if (playerGameState && playerGameState.players) {
+    const existing = Object.values(playerGameState.players).find(p => p.name.toLowerCase() === name.toLowerCase());
+    if (existing && !myPlayerId) {
+      myPlayerId = existing.id;
+      localStorage.setItem('mb_player_' + gameCode, myPlayerId);
+    }
+  }
+  if (!myPlayerId) {
+    myPlayerId = uid();
+    localStorage.setItem('mb_player_' + gameCode, myPlayerId);
+  }
+
+  document.getElementById('joinStatus').textContent = 'Отправляем данные ведущему...';
+  sendJoinMessage();
+  startJoinRetry();
+}
+
+function startJoinRetry() {
+  stopJoinRetry();
+  let attempts = 0;
+  joinRetryTimer = setInterval(() => {
+    if (isHost) { stopJoinRetry(); return; }
+    if (playerGameState && myPlayerId && playerGameState.players && playerGameState.players[myPlayerId]) {
+      stopJoinRetry();
+      showScreen('screen-player-wallet');
+      renderPlayerWallet();
+      return;
+    }
+    attempts++;
+    if (attempts > 15) {
+      stopJoinRetry();
+      document.getElementById('joinStatus').textContent = 'Ведущий офлайн или не получил запрос. Попробуйте ещё раз.';
+      return;
+    }
+    sendJoinMessage();
+    document.getElementById('joinStatus').textContent = 'Ожидание ответа ведущего... (' + attempts + ')';
+  }, 1500);
+}
+function stopJoinRetry() { if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; } }
+
+function openWalletAvatarModal() {
+  vibrate(15);
+  if (!playerGameState || !myPlayerId) return;
+  const p = playerGameState.players?.[myPlayerId];
+  pendingWalletAvatarImg = null;
+  pendingWalletEmoji = null;
+  walletSourceImg = null;
+  renderAvatarGrid('walletAvatarGrid', getPlayerAvatar(p), 'selectWalletAvatar');
+  renderWalletModalPreview();
+  document.getElementById('modal-wallet-avatar').classList.add('active');
+}
+
+function openSpyModal() {
+  vibrate(15);
+  if (!playerGameState || !myPlayerId) return;
+  const me = playerGameState.players[myPlayerId];
+  if (!me) return;
+  renderSpyTargets(me);
+  document.getElementById('modal-spy').classList.add('active');
+}
+
+function renderPlayerWallet() {
+  if (!playerGameState || !myPlayerId) return;
+  const p = playerGameState.players?.[myPlayerId];
+  if (!p) return;
+
+  document.getElementById('walletPlayerName').textContent = p.name;
+
+  // Полуэкранный аватар
+  setAvatarContent(document.getElementById('walletHeroContent'), p);
+
+  // Баланс всегда виден
+  const balEl = document.getElementById('walletBalance');
+  balEl.textContent = money(p.balance) + ' ₽';
+  balEl.className = 'balance-pill' + (p.balance < 0 ? ' negative' : '');
+
+  // Вспышка при изменении баланса
+  const prev = lastWalletBalance;
+  lastWalletBalance = p.balance;
+  if (prev !== null && prev !== p.balance) {
+    triggerScreenFlash(p.balance > prev ? 'green' : 'red');
+  }
+
+  renderSpyTargets(p);
+  renderPlayerHistory(p);
+}
+
+function renderSpyTargets(me) {
+  const el = document.getElementById('spyTargetsList');
+  const others = Object.values(playerGameState.players || {}).filter(p => p.id !== myPlayerId);
+  if (others.length === 0) {
+    el.innerHTML = '<div class="empty">Других игроков пока нет</div>';
+    return;
+  }
+  const now = Date.now();
+  const cost = Math.max(1, Math.round((me.balance || 0) * 0.3));
+  el.innerHTML = others.map(o => {
+    const info = spiedInfo[o.id];
+    const active = info && info.expiresAt > now;
+    const av = getPlayerAvatar(o);
+    const label = active
+      ? `🕵️ ${av} ${escapeHtml(o.name)}: ${money(info.balance)} ₽`
+      : `🔍 ${av} ${escapeHtml(o.name)} — ${money(cost)} ₽`;
+    return `<button class="spy-btn ${active ? 'revealed' : ''}" onclick="requestSpy('${o.id}')">${label}</button>`;
+  }).join('');
+}
+
+function requestSpy(targetId) {
+  vibrate(15);
+  if (!playerGameState || !myPlayerId) return;
+  const me = playerGameState.players[myPlayerId];
+  const target = playerGameState.players[targetId];
+  if (!me || !target) return;
+
+  if ((me.balance || 0) <= 0) { showToast('У вас нет капитала для разведки', 'error'); return; }
+
+  const cost = Math.max(1, Math.round(me.balance * 0.3));
+  showConfirm(
+    '🕵️ Разведка',
+    `Разведать баланс игрока ${target.name} за ${money(cost)} ₽ (30% вашего капитала)?`,
+    () => {
+      closeModal('modal-spy');
+      vibrate(25);
+      if (mqtt && mqtt.connected) {
+        mqtt.publish(TOPIC_PREFIX + gameCode + '/action', JSON.stringify({
+          type: 'spy', from: myPlayerId, target: targetId, timestamp: Date.now()
+        }));
+      } else {
+        showToast('Нет соединения с ведущим', 'error');
+      }
+    }
+  );
+}
+
+function handleSpyResult(res) {
+  if (res.error) { showToast(res.error, 'error'); return; }
+  const expiresAt = Date.now() + 30000;
+  spiedInfo[res.targetId] = {
+    name: res.targetName, balance: res.targetBalance,
+    cost: res.cost, expiresAt
+  };
+
+  if (spiedExpiryTimers[res.targetId]) clearTimeout(spiedExpiryTimers[res.targetId]);
+  spiedExpiryTimers[res.targetId] = setTimeout(() => {
+    delete spiedInfo[res.targetId];
+    delete spiedExpiryTimers[res.targetId];
+    if (playerGameState && myPlayerId && playerGameState.players?.[myPlayerId]) {
+      renderSpyTargets(playerGameState.players[myPlayerId]);
+    }
+  }, 30000);
+
+  closeModal('modal-spy');
+  document.getElementById('spyResultText').textContent = `${res.targetAvatar || '🕵️'} ${res.targetName}: ${money(res.targetBalance)} ₽`;
+  document.getElementById('spyResultSub').textContent = `Списано ${money(res.cost)} ₽ в банк. Баланс виден 30 секунд.`;
+  document.getElementById('modal-spy-result').classList.add('active');
+
+  if (playerGameState && myPlayerId && playerGameState.players?.[myPlayerId]) {
+    renderSpyTargets(playerGameState.players[myPlayerId]);
+  }
+}
+
+function renderPlayerHistory(me) {
+  const histEl = document.getElementById('walletHistory');
+  const players = playerGameState.players || {};
+  const txs = Object.values(playerGameState.transactions || {})
+    .filter(t => t.from === myPlayerId || t.to === myPlayerId)
+    .sort((a,b) => b.timestamp - a.timestamp)
+    .slice(0, 30);
+
+  if (txs.length === 0) {
+    histEl.innerHTML = '<div class="empty">Операций пока нет</div>';
+  } else {
+    histEl.innerHTML = txs.map(t => {
+      const isOut = t.from === myPlayerId;
+      const otherId = isOut ? t.to : t.from;
+      const otherName = otherId === 'BANK' ? '🏦 Банк' : ((players[otherId] ? (players[otherId].avatarImg ? '👤 ' : getPlayerAvatar(players[otherId]) + ' ') : '') + (players[otherId]?.name || otherId));
+      return `<div class="history-item">
+        <div>${isOut ? '→' : '←'} ${escapeHtml(otherName)}<br><span style="color:var(--text-dim);font-size:11px">${new Date(t.timestamp).toLocaleTimeString('ru-RU')}</span></div>
+        <div class="${isOut ? 'amount-minus' : 'amount-plus'}">${isOut ? '-' : '+'}${money(t.amount)} ₽</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ================= ИНИЦИАЛИЗАЦИЯ ================= */
+(function init() {
+  ensureQRLib();
+  refreshResumeButton();
+
+  const params = new URLSearchParams(location.search);
+  const game = params.get('game');
+  if (game) {
+    startPlayerMode(game.toUpperCase());
+  } else {
+    showScreen('screen-start');
+  }
+})();
+</script>
+</body>
+</html>

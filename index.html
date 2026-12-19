@@ -478,19 +478,29 @@
 
   .url-text { font-size: 11px; word-break: break-all; color: var(--text-dim); text-align: center; margin-top: 6px; }
 
-  .spy-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #spyTargetsList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+  }
   .spy-btn {
-    padding: 11px 14px;
-    border-radius: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 16px;
     border: 1px solid rgba(34, 211, 238, 0.35);
     background: rgba(34, 211, 238, 0.1);
     color: #e0f2fe;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
+    text-align: left;
     transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
-  .spy-btn:active { transform: scale(0.95); }
+  .spy-btn:active { transform: scale(0.97); }
   .spy-btn.revealed { border-color: var(--emerald); background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
 
   .hint { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
@@ -514,6 +524,41 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1px;
+  }
+
+  /* ===== ВСПЫШКА ЭКРАНА ПРИ ИЗМЕНЕНИИ БАЛАНСА ===== */
+  #screenFlash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 250;
+    opacity: 0;
+  }
+  #screenFlash.flash-green {
+    animation: flashScreenGreen 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(69, 240, 189, 0.45) 0%, rgba(16, 185, 129, 0.2) 42%, transparent 75%),
+      linear-gradient(180deg, rgba(69, 240, 189, 0.25), rgba(16, 185, 129, 0.08));
+    box-shadow: inset 0 0 130px rgba(69, 240, 189, 0.85);
+  }
+  #screenFlash.flash-red {
+    animation: flashScreenRed 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255, 107, 145, 0.45) 0%, rgba(225, 29, 72, 0.2) 42%, transparent 75%),
+      linear-gradient(180deg, rgba(255, 107, 145, 0.25), rgba(225, 29, 72, 0.08));
+    box-shadow: inset 0 0 130px rgba(255, 107, 145, 0.85);
+  }
+  @keyframes flashScreenGreen {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    55% { opacity: 0.65; }
+    100% { opacity: 0; }
+  }
+  @keyframes flashScreenRed {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    55% { opacity: 0.65; }
+    100% { opacity: 0; }
   }
 
   /* ТОСТЫ */
@@ -574,6 +619,7 @@
 <body>
 
 <div id="toastContainer" class="toast-container"></div>
+<div id="screenFlash"></div>
 
 <!-- СТАРТОВЫЙ ЭКРАН -->
 <div id="screen-start" class="screen active">
@@ -677,7 +723,8 @@
     </div>
     <div class="action-btns">
       <button class="secondary" onclick="goStart()">🏠 Домой</button>
-      <button class="primary" onclick="openWalletAvatarModal()">🎭 Сменить аватарку</button>
+      <button class="primary" onclick="openSpyModal()">🕵️ Шпион</button>
+      <button class="primary" onclick="openWalletAvatarModal()">🎭 Аватарка</button>
     </div>
   </header>
 
@@ -685,12 +732,6 @@
     <h3 style="margin-top:0">👛 Мой кошелёк</h3>
     <div id="walletBalance" class="balance-pill masked" style="font-size:34px;padding:8px 24px" onclick="toggleOwnBalance()">👁 •••• ₽</div>
     <div class="hint">тапни по сумме, чтобы подсмотреть (скроется через 6 сек)</div>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">🕵️ Шпион: узнать баланс соперника</h3>
-    <p class="hint" style="margin-bottom:8px">Цена — 30% твоего капитала (уходит в банк). Баланс откроется на 30 секунд.</p>
-    <div id="spyTargetsList" class="spy-row"></div>
   </div>
 
   <div class="card">
@@ -732,6 +773,16 @@
     <h3>🎭 Выбери аватарку</h3>
     <div id="walletAvatarGrid" class="avatar-grid"></div>
     <button class="btn secondary block" onclick="closeModal('modal-wallet-avatar')">Закрыть</button>
+  </div>
+</div>
+
+<!-- МОДАЛ: ШПИОН -->
+<div id="modal-spy" class="modal">
+  <div class="modal-content">
+    <h3>🕵️ Шпион: узнать баланс соперника</h3>
+    <p class="hint" style="margin-bottom:8px">Цена — 30% твоего капитала (уходит в банк). Баланс откроется на 30 секунд.</p>
+    <div id="spyTargetsList"></div>
+    <button class="btn secondary block" style="margin-top:12px" onclick="closeModal('modal-spy')">Закрыть</button>
   </div>
 </div>
 
@@ -817,8 +868,8 @@
 
 <script>
 /* ================= УТИЛИТЫ UI ================= */
-function vibrate(ms = 30) {
-  if (navigator.vibrate) { try { navigator.vibrate(ms); } catch(e) {} }
+function vibrate(pattern = 30) {
+  if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch(e) {} }
 }
 
 function showToast(text, type = '') {
@@ -854,6 +905,18 @@ function popElement(elOrId) {
   void el.offsetWidth;
   el.classList.add('pop');
   setTimeout(() => el.classList.remove('pop'), 450);
+}
+
+let flashTimer = null;
+function triggerScreenFlash(type) {
+  const el = document.getElementById('screenFlash');
+  if (!el) return;
+  el.className = '';
+  void el.offsetWidth;
+  el.className = type === 'green' ? 'flash-green' : 'flash-red';
+  vibrate(type === 'green' ? [20, 40, 20] : [60]);
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.className = ''; }, 950);
 }
 
 /* ================= МУЛЬТЯШНЫЕ АВАТАРКИ ================= */
@@ -1155,11 +1218,9 @@ let ownBalanceHideTimer = null;
 let spiedInfo = {};
 let spiedExpiryTimers = {};
 
-// Undo
-let lastUndo = null; // { txId, expiresAt }
+let lastUndo = null;
 let undoInterval = null;
 
-// Wallet balance tracking for pop animation
 let lastWalletBalance = null;
 
 function makeCode() {
@@ -1460,7 +1521,6 @@ function undoLast() {
   publishHostState();
   renderHostUI();
 
-  // анимация
   affectedIds.forEach(id => {
     setTimeout(() => popElement(`hbal-${id}`), 50);
   });
@@ -1483,7 +1543,6 @@ function renderHostUI() {
   if (players.length === 0) {
     listEl.innerHTML = '<div class="empty">Пока никого нет. Покажи QR друзьям или добавь вручную 🍻</div>';
   } else {
-    // Найти лидера
     const maxBal = Math.max(...players.map(p => p.balance || 0));
     listEl.innerHTML = players.map((p, idx) => {
       const rev = !!revealedHostPlayers[p.id];
@@ -1780,7 +1839,6 @@ function executeOperation() {
   closeModal('modal-operation');
   showToast(toastMsg, 'success');
 
-  // pop animation
   affectedIds.forEach(id => {
     setTimeout(() => popElement(`hbal-${id}`), 60);
   });
@@ -1890,6 +1948,15 @@ function openWalletAvatarModal() {
   document.getElementById('modal-wallet-avatar').classList.add('active');
 }
 
+function openSpyModal() {
+  vibrate(15);
+  if (!playerGameState || !myPlayerId) return;
+  const me = playerGameState.players[myPlayerId];
+  if (!me) return;
+  renderSpyTargets(me);
+  document.getElementById('modal-spy').classList.add('active');
+}
+
 function renderPlayerWallet() {
   if (!playerGameState || !myPlayerId) return;
   const p = playerGameState.players?.[myPlayerId];
@@ -1902,11 +1969,12 @@ function renderPlayerWallet() {
   balEl.textContent = ownBalanceRevealed ? money(p.balance) + ' ₽' : '👁 •••• ₽';
   balEl.className = 'balance-pill' + (ownBalanceRevealed ? '' : ' masked') + (p.balance < 0 ? ' negative' : '');
 
-  // pop animation при изменении
-  if (lastWalletBalance !== null && lastWalletBalance !== p.balance) {
-    popElement(balEl);
-  }
+  // Вспышка экрана при изменении баланса (только после первой загрузки)
+  const prev = lastWalletBalance;
   lastWalletBalance = p.balance;
+  if (prev !== null && prev !== p.balance) {
+    triggerScreenFlash(p.balance > prev ? 'green' : 'red');
+  }
 
   renderSpyTargets(p);
   renderPlayerHistory(p);
@@ -1916,7 +1984,7 @@ function renderSpyTargets(me) {
   const el = document.getElementById('spyTargetsList');
   const others = Object.values(playerGameState.players || {}).filter(p => p.id !== myPlayerId);
   if (others.length === 0) {
-    el.innerHTML = '<div class="empty" style="width:100%">Других игроков пока нет</div>';
+    el.innerHTML = '<div class="empty">Других игроков пока нет</div>';
     return;
   }
   const now = Date.now();
@@ -1946,6 +2014,7 @@ function requestSpy(targetId) {
     '🕵️ Разведка',
     `Разведать баланс игрока ${target.name} за ${money(cost)} ₽ (30% вашего капитала)?`,
     () => {
+      closeModal('modal-spy');
       vibrate(25);
       if (mqtt && mqtt.connected) {
         mqtt.publish(TOPIC_PREFIX + gameCode + '/action', JSON.stringify({
@@ -1975,6 +2044,7 @@ function handleSpyResult(res) {
     }
   }, 30000);
 
+  closeModal('modal-spy');
   document.getElementById('spyResultText').textContent = `${res.targetAvatar || '🕵️'} ${res.targetName}: ${money(res.targetBalance)} ₽`;
   document.getElementById('spyResultSub').textContent = `Списано ${money(res.cost)} ₽ в банк. Баланс виден 30 секунд.`;
   document.getElementById('modal-spy-result').classList.add('active');

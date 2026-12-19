@@ -118,37 +118,12 @@
     transition: transform 0.12s, opacity 0.2s;
   }
 
-  .btn:active {
-    transform: scale(0.96);
-    opacity: 0.9;
-  }
-
-  .btn.secondary {
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: none;
-    color: #e2e8f0;
-  }
-
-  .btn.danger {
-    background: linear-gradient(135deg, var(--coral), var(--coral-dark));
-  }
-
-  .btn.success {
-    background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
-    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
-  }
-
-  .btn.sm {
-    padding: 9px 12px;
-    font-size: 13px;
-    border-radius: 12px;
-  }
-
-  .btn.block {
-    display: block;
-    width: 100%;
-    margin: 9px 0;
-  }
+  .btn:active { transform: scale(0.96); opacity: 0.9; }
+  .btn.secondary { background: rgba(255, 255, 255, 0.08); box-shadow: none; color: #e2e8f0; }
+  .btn.danger { background: linear-gradient(135deg, var(--coral), var(--coral-dark)); }
+  .btn.success { background: linear-gradient(135deg, var(--emerald), var(--emerald-dark)); box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35); }
+  .btn.sm { padding: 9px 12px; font-size: 13px; border-radius: 12px; }
+  .btn.block { display: block; width: 100%; margin: 9px 0; }
 
   .card {
     background: var(--bg-card);
@@ -164,9 +139,20 @@
   .bank-card {
     background: linear-gradient(145deg, rgba(251, 191, 36, 0.14), rgba(36, 24, 58, 0.92));
     border: 1px solid rgba(251, 191, 36, 0.35);
+    position: relative;
+    overflow: hidden;
   }
-
-  .bank-card h3 { color: var(--gold); }
+  .bank-card::after {
+    content: '✦';
+    position: absolute;
+    right: 16px;
+    top: 8px;
+    color: rgba(251, 191, 36, 0.35);
+    font-size: 42px;
+    pointer-events: none;
+    line-height: 1;
+  }
+  .bank-card h3 { color: var(--gold); position: relative; z-index: 1; }
 
   .player-row {
     display: flex;
@@ -179,11 +165,7 @@
     transition: background 0.15s, transform 0.1s;
   }
 
-  .player-row:active {
-    background: rgba(255, 255, 255, 0.08);
-    transform: scale(0.99);
-  }
-
+  .player-row:active { background: rgba(255, 255, 255, 0.08); transform: scale(0.99); }
   .player-row:last-child { border-bottom: none; }
 
   .avatar {
@@ -211,18 +193,15 @@
     display: inline-block;
     transition: all 0.2s;
   }
+  .balance-pill.negative { color: var(--coral); background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.35); }
+  .balance-pill.masked { color: var(--text-muted); background: rgba(255, 255, 255, 0.06); border: 1px dashed rgba(255, 255, 255, 0.2); }
 
-  .balance-pill.negative {
-    color: var(--coral);
-    background: rgba(251, 113, 133, 0.14);
-    border-color: rgba(251, 113, 133, 0.35);
+  @keyframes balPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18); filter: brightness(1.35); }
+    100% { transform: scale(1); }
   }
-
-  .balance-pill.masked {
-    color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px dashed rgba(255, 255, 255, 0.2);
-  }
+  .balance-pill.pop { animation: balPop 0.4s ease-out; }
 
   .screen { display: none; }
   .screen.active { display: block; animation: fadeUp 0.22s ease-out; }
@@ -245,21 +224,10 @@
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
+  input:focus { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25); }
 
-  input:focus {
-    border-color: var(--violet);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
-  }
+  label { font-size: 13px; color: var(--text-muted); display: block; margin-top: 10px; font-weight: 600; }
 
-  label {
-    font-size: 13px;
-    color: var(--text-muted);
-    display: block;
-    margin-top: 10px;
-    font-weight: 600;
-  }
-
-  /* СЕТКА АВАТАРОК */
   .avatar-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -280,9 +248,7 @@
     transition: transform 0.12s, border-color 0.15s, background 0.15s;
     padding: 0;
   }
-
   .avatar-option:active { transform: scale(0.9); }
-
   .avatar-option.selected {
     border-color: var(--gold);
     background: rgba(251, 191, 36, 0.22);
@@ -290,13 +256,7 @@
     transform: scale(1.05);
   }
 
-  #qrReader {
-    width: 100%;
-    border-radius: 16px;
-    overflow: hidden;
-    min-height: 200px;
-    background: #000;
-  }
+  #qrReader { width: 100%; border-radius: 16px; overflow: hidden; min-height: 200px; background: #000; }
 
   .qr-box {
     background: #fff;
@@ -307,11 +267,33 @@
     justify-content: center;
     box-shadow: 0 8px 24px rgba(0,0,0,0.4);
   }
+  .qr-box img, .qr-box canvas { display: block; max-width: 100%; height: auto; }
 
-  .qr-box img, .qr-box canvas {
-    display: block;
-    max-width: 100%;
-    height: auto;
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .history-header h3 { margin: 0; }
+
+  .undo-btn {
+    background: linear-gradient(135deg, var(--gold), #f59e0b);
+    color: #3a2000;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.35);
+    animation: undoPulse 1.4s ease-in-out infinite;
+  }
+  .undo-btn:active { transform: scale(0.95); }
+  @keyframes undoPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
   }
 
   .history-item {
@@ -322,18 +304,12 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     font-size: 14px;
   }
-
   .history-item:last-child { border-bottom: none; }
 
   .amount-plus { color: var(--emerald); font-weight: 800; }
   .amount-minus { color: var(--coral); font-weight: 800; }
 
-  .empty {
-    text-align: center;
-    color: var(--text-dim);
-    padding: 22px 10px;
-    font-size: 14px;
-  }
+  .empty { text-align: center; color: var(--text-dim); padding: 22px 10px; font-size: 14px; }
 
   .modal {
     position: fixed;
@@ -346,7 +322,6 @@
     justify-content: center;
     z-index: 100;
   }
-
   .modal.active { display: flex; }
 
   .modal-content {
@@ -361,12 +336,10 @@
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
     animation: sheetUp 0.22s ease-out;
   }
-
   @keyframes sheetUp {
     from { transform: translateY(40px); opacity: 0.6; }
     to { transform: translateY(0); opacity: 1; }
   }
-
   .modal-content::before {
     content: '';
     display: block;
@@ -376,19 +349,9 @@
     background: rgba(255, 255, 255, 0.22);
     margin: 4px auto 12px auto;
   }
+  .modal-content h3 { margin: 0 0 8px 0; font-size: 19px; font-weight: 800; }
 
-  .modal-content h3 {
-    margin: 0 0 8px 0;
-    font-size: 19px;
-    font-weight: 800;
-  }
-
-  .op-types {
-    display: flex;
-    gap: 8px;
-    margin: 12px 0;
-  }
-
+  .op-types { display: flex; gap: 8px; margin: 12px 0; }
   .op-types button {
     flex: 1;
     padding: 12px 4px;
@@ -402,37 +365,12 @@
     line-height: 1.25;
     transition: all 0.15s;
   }
-
   .op-types button:active { transform: scale(0.95); }
+  .op-types button[data-type="bank-to-player"].active { background: linear-gradient(135deg, var(--emerald), var(--emerald-dark)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
+  .op-types button[data-type="player-to-bank"].active { background: linear-gradient(135deg, var(--coral), var(--coral-dark)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(251, 113, 133, 0.35); }
+  .op-types button[data-type="player-to-player"].active { background: linear-gradient(135deg, var(--violet), var(--violet-dark)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35); }
 
-  .op-types button[data-type="bank-to-player"].active {
-    background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-  }
-
-  .op-types button[data-type="player-to-bank"].active {
-    background: linear-gradient(135deg, var(--coral), var(--coral-dark));
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(251, 113, 133, 0.35);
-  }
-
-  .op-types button[data-type="player-to-player"].active {
-    background: linear-gradient(135deg, var(--violet), var(--violet-dark));
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
-  }
-
-  .target-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 8px 0;
-  }
-
+  .target-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
   .target-list button {
     padding: 11px 16px;
     border-radius: 14px;
@@ -443,11 +381,37 @@
     font-size: 14px;
     font-weight: 700;
   }
+  .target-list button.active { background: linear-gradient(135deg, var(--emerald), var(--emerald-dark)); border-color: transparent; color: #fff; }
 
-  .target-list button.active {
-    background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
-    border-color: transparent;
-    color: #fff;
+  /* Быстрые чипсы сумм */
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 8px;
+  }
+  .quick-chips button {
+    flex: 1;
+    min-width: 60px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 1px solid rgba(103, 232, 249, 0.3);
+    background: rgba(103, 232, 249, 0.1);
+    color: var(--cyan);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .quick-chips button:active {
+    transform: scale(0.93);
+    background: rgba(103, 232, 249, 0.22);
+  }
+  .quick-chips button.max {
+    border-color: rgba(251, 191, 36, 0.4);
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--gold);
   }
 
   .calc-display {
@@ -470,7 +434,6 @@
     gap: 8px;
     margin: 8px 0 12px;
   }
-
   .calc-grid button {
     padding: 16px 0;
     border-radius: 16px;
@@ -483,13 +446,11 @@
     font-weight: 800;
     transition: transform 0.08s, border-bottom-width 0.08s;
   }
-
   .calc-grid button:active {
     transform: translateY(2px);
     border-bottom-width: 2px;
     background: #4c3770;
   }
-
   .calc-grid button.wide { grid-column: span 2; }
   .calc-grid button.back { background: #4a3b63; font-size: 18px; }
   .calc-grid button.clear { background: linear-gradient(135deg, var(--coral), var(--coral-dark)); font-size: 18px; }
@@ -513,26 +474,11 @@
     margin-right: 5px;
     box-shadow: 0 0 8px var(--emerald);
   }
-  .status-dot.off {
-    background: var(--coral);
-    box-shadow: 0 0 8px var(--coral);
-  }
+  .status-dot.off { background: var(--coral); box-shadow: 0 0 8px var(--coral); }
 
-  .url-text {
-    font-size: 11px;
-    word-break: break-all;
-    color: var(--text-dim);
-    text-align: center;
-    margin-top: 6px;
-  }
+  .url-text { font-size: 11px; word-break: break-all; color: var(--text-dim); text-align: center; margin-top: 6px; }
 
-  .spy-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
-  }
-
+  .spy-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .spy-btn {
     padding: 11px 14px;
     border-radius: 14px;
@@ -544,20 +490,10 @@
     font-weight: 700;
     transition: all 0.15s;
   }
-
   .spy-btn:active { transform: scale(0.95); }
+  .spy-btn.revealed { border-color: var(--emerald); background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
 
-  .spy-btn.revealed {
-    border-color: var(--emerald);
-    background: rgba(16, 185, 129, 0.2);
-    color: #6ee7b7;
-  }
-
-  .hint {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-top: 4px;
-  }
+  .hint { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
 
   .hero-badge {
     display: inline-block;
@@ -580,199 +516,64 @@
     letter-spacing: 1px;
   }
 
-  /* ===== PARTY BANK 2.0: NEON PARTY VISUAL REFRESH ===== */
-  :root {
-    --bg-deep: #100d20;
-    --bg-card: rgba(31, 25, 55, .90);
-    --border-soft: rgba(208, 190, 255, .14);
-    --text-main: #fffaff;
-    --text-muted: #c4b5fd;
-    --text-dim: #9186b2;
-    --gold: #ffd166;
-    --emerald: #45f0bd;
-    --emerald-dark: #00b98b;
-    --coral: #ff6b91;
-    --coral-dark: #e83e70;
-    --violet: #a855f7;
-    --violet-dark: #7138d8;
-    --cyan: #67e8f9;
-    --radius-lg: 24px;
-  }
-  body {
-    background:
-      radial-gradient(ellipse at 8% 2%, rgba(168,85,247,.25), transparent 34rem),
-      radial-gradient(ellipse at 94% 12%, rgba(255,91,157,.15), transparent 30rem),
-      radial-gradient(ellipse at 50% 100%, rgba(0,229,180,.12), transparent 34rem),
-      var(--bg-deep);
-  }
-  body::before {
-    content: "";
+  /* ТОСТЫ */
+  .toast-container {
     position: fixed;
-    inset: 0;
+    top: calc(70px + env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 300;
     pointer-events: none;
-    z-index: -1;
-    opacity: .13;
-    background-image: radial-gradient(rgba(255,255,255,.55) .7px, transparent .7px);
-    background-size: 22px 22px;
+    padding: 0 16px;
   }
-  header {
-    background: rgba(16,13,32,.86);
-    border-bottom-color: rgba(202,180,255,.15);
-    box-shadow: 0 8px 30px rgba(0,0,0,.18);
-  }
-  .top-row h1 { letter-spacing: -.55px; }
-  .card {
-    border-color: rgba(205,186,255,.15);
-    border-radius: 24px;
-    background: linear-gradient(145deg, rgba(42,33,73,.92), rgba(25,21,47,.94));
-    box-shadow: 0 14px 36px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.045);
-  }
-  .bank-card {
-    overflow: hidden;
-    border-color: rgba(255,209,102,.38);
-    background:
-      radial-gradient(circle at 90% 0%, rgba(255,209,102,.18), transparent 45%),
-      linear-gradient(135deg, rgba(75,48,105,.96), rgba(31,26,57,.98));
-  }
-  .bank-card::after {
-    content: "✦";
-    position: absolute;
-    right: 18px;
-    top: 8px;
-    color: rgba(255,209,102,.28);
-    font-size: 48px;
-    pointer-events: none;
-  }
-  .btn {
-    min-height: 46px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #a855f7, #7438db);
-    box-shadow: 0 8px 22px rgba(137,75,231,.25);
-    font-weight: 850;
-  }
-  .btn.success {
-    background: linear-gradient(135deg, #34e7b0, #00a981);
-    color: #062d27;
-    box-shadow: 0 8px 22px rgba(0,211,159,.22);
-  }
-  .btn.danger { background: linear-gradient(135deg, #ff7898, #e83e70); }
-  .btn.secondary {
-    background: rgba(255,255,255,.075);
-    border-color: rgba(255,255,255,.13);
-    color: #f7f2ff;
-  }
-  .action-btns { gap: 9px; }
-  .action-btns button {
-    border-radius: 14px;
-    background: rgba(255,255,255,.075);
-    border-color: rgba(255,255,255,.12);
-  }
-  input, select, textarea {
-    border-radius: 15px;
-    border-color: rgba(202,180,255,.18);
-    background: rgba(13,10,27,.72);
+  .toast {
+    background: rgba(40, 30, 70, 0.96);
+    border: 1px solid rgba(255, 209, 102, 0.5);
     color: #fff;
-  }
-  input::placeholder, textarea::placeholder { color: #8f85aa; }
-  input:focus, select:focus, textarea:focus {
-    border-color: #b879ff;
-    box-shadow: 0 0 0 3px rgba(168,85,247,.18);
-    outline: none;
-  }
-  .hero-badge {
-    padding: 7px 13px;
-    background: rgba(255,209,102,.12);
-    border-color: rgba(255,209,102,.28);
-    color: #ffdc86;
-  }
-  .balance-pill {
-    border-radius: 16px;
-    background: rgba(69,240,189,.12);
-    border-color: rgba(69,240,189,.28);
-    color: #55f2c3;
-    text-shadow: 0 0 18px rgba(69,240,189,.18);
-  }
-  .balance-pill.negative {
-    background: rgba(255,107,145,.12);
-    border-color: rgba(255,107,145,.3);
-    color: #ff8eaa;
-  }
-  .balance-pill.masked {
-    color: #d3c4f6;
-    background: rgba(255,255,255,.06);
-  }
-  .avatar {
-    border-color: rgba(255,255,255,.24);
-    background: linear-gradient(145deg, rgba(168,85,247,.28), rgba(255,107,145,.18));
-    box-shadow: 0 5px 16px rgba(0,0,0,.25), 0 0 18px rgba(168,85,247,.12);
-  }
-  .player-row { border-radius: 17px; }
-  .player-row:active { background: rgba(168,85,247,.12); }
-  .amount-plus { color: #55f2c3; }
-  .amount-minus { color: #ff8eaa; }
-  .modal {
-    background: rgba(8,5,18,.78);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  .modal-content {
-    border: 1px solid rgba(205,186,255,.18);
-    border-radius: 28px 28px 0 0;
-    background: linear-gradient(160deg, #30234c, #19152d);
-  }
-  .op-types button, .target-list button {
+    padding: 12px 18px;
     border-radius: 14px;
-    background: rgba(12,9,26,.7);
-    border-color: rgba(255,255,255,.11);
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: toastIn 0.25s ease-out;
+    max-width: 100%;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
-  .calc-display {
-    border-radius: 18px;
-    background: rgba(8,7,20,.85);
-    border-color: rgba(103,232,249,.25);
-    color: #75edff;
-    text-shadow: 0 0 20px rgba(103,232,249,.2);
+  .toast.error {
+    border-color: rgba(255, 107, 145, 0.7);
+    background: rgba(80, 20, 40, 0.96);
   }
-  .calc-grid button {
-    border-radius: 16px;
-    background: linear-gradient(145deg, #51406f, #382a53);
-    border-bottom: 3px solid rgba(0,0,0,.3);
+  .toast.success {
+    border-color: rgba(69, 240, 189, 0.6);
+    background: rgba(20, 60, 50, 0.96);
   }
-  .calc-grid button.clear { background: linear-gradient(135deg, #ff7898, #e83e70); }
-  .game-code-big {
-    color: #ffdc86;
-    text-shadow: 0 0 22px rgba(255,209,102,.28);
+  .toast.fadeout { animation: toastOut 0.25s ease-in forwards; }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .screen.active { animation: partyScreenEnter .26s ease-out; }
-  @keyframes partyScreenEnter {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  button, .btn { -webkit-tap-highlight-color: transparent; }
-  button:focus-visible, .btn:focus-visible {
-    outline: 2px solid #ffd166;
-    outline-offset: 3px;
-  }
-  @media (min-width: 760px) {
-    body { max-width: 760px; margin: 0 auto; border-inline: 1px solid rgba(255,255,255,.05); }
-  }
-  @media (max-width: 380px) {
-    .card { padding: 14px; margin: 10px; }
-    .btn { padding-inline: 12px; font-size: 14px; }
-    .top-row h1 { font-size: 16px; }
-    .avatar-grid { grid-template-columns: repeat(4, 1fr); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: .01ms !important;
-      animation-iteration-count: 1 !important;
-      scroll-behavior: auto !important;
-      transition-duration: .01ms !important;
-    }
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-20px); }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 </style>
 </head>
 <body>
+
+<div id="toastContainer" class="toast-container"></div>
 
 <!-- СТАРТОВЫЙ ЭКРАН -->
 <div id="screen-start" class="screen active">
@@ -815,14 +616,12 @@
     </div>
   </header>
 
-  <!-- КАССА БАНКА -->
   <div class="card bank-card" style="text-align:center">
     <h3 style="margin-top:0">💰 Касса банка</h3>
     <div id="hostBankBalance" class="balance-pill masked" style="font-size:28px;padding:8px 22px" onclick="toggleHostBank()">👁 •••• ₽</div>
     <div class="hint">тапни по сумме, чтобы подсмотреть</div>
   </div>
 
-  <!-- QR ДЛЯ ВХОДА -->
   <div class="card" style="text-align:center">
     <h3 style="margin-top:0">📱 Вход для друзей</h3>
     <div class="game-code-big" id="hostCodeBig"></div>
@@ -838,12 +637,15 @@
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0">🧾 История операций</h3>
+    <div class="history-header">
+      <h3>🧾 История операций</h3>
+      <button id="undoBtn" class="undo-btn" onclick="undoLast()" style="display:none">↩️ Отменить</button>
+    </div>
     <div id="hostHistoryList"></div>
   </div>
 </div>
 
-<!-- ЭКРАН ВВОДА ИМЕНИ И ВЫБОРА АВАТАРКИ ИГРОКА -->
+<!-- ЭКРАН ВВОДА ИМЕНИ И АВАТАРКИ -->
 <div id="screen-player-join" class="screen">
   <header>
     <div class="top-row">
@@ -885,7 +687,6 @@
     <div class="hint">тапни по сумме, чтобы подсмотреть (скроется через 6 сек)</div>
   </div>
 
-  <!-- РАЗВЕДКА -->
   <div class="card">
     <h3 style="margin-top:0">🕵️ Шпион: узнать баланс соперника</h3>
     <p class="hint" style="margin-bottom:8px">Цена — 30% твоего капитала (уходит в банк). Баланс откроется на 30 секунд.</p>
@@ -934,7 +735,7 @@
   </div>
 </div>
 
-<!-- МОДАЛ: СКАНЕР (ТОЛЬКО ДЛЯ ВХОДА ИГРОКА ПО QR) -->
+<!-- МОДАЛ: СКАНЕР -->
 <div id="modal-scanner" class="modal">
   <div class="modal-content">
     <h3 id="scannerTitle">📷 Войти по QR-коду игры</h3>
@@ -962,6 +763,17 @@
     </div>
 
     <label>Сумма</label>
+
+    <!-- БЫСТРЫЕ ЧИПСЫ -->
+    <div class="quick-chips">
+      <button onclick="quickAmount('+50')">+50</button>
+      <button onclick="quickAmount('+100')">+100</button>
+      <button onclick="quickAmount('+200')">+200</button>
+      <button onclick="quickAmount('+500')">+500</button>
+      <button onclick="quickAmount('*2')">×2</button>
+      <button class="max" onclick="quickAmount('max')">Макс</button>
+    </div>
+
     <div id="calcDisplay" class="calc-display">0</div>
     <div class="calc-grid">
       <button onclick="calcDigit('7')">7</button>
@@ -983,6 +795,16 @@
   </div>
 </div>
 
+<!-- МОДАЛ: ПОДТВЕРЖДЕНИЕ -->
+<div id="modal-confirm" class="modal">
+  <div class="modal-content" style="text-align:center">
+    <h3 id="confirmTitle">Подтвердить?</h3>
+    <p id="confirmText" style="color:var(--text-muted);font-size:14px;margin:8px 0 16px"></p>
+    <button class="btn success block" id="confirmYes">Да</button>
+    <button class="btn secondary block" onclick="closeModal('modal-confirm')">Отмена</button>
+  </div>
+</div>
+
 <!-- МОДАЛ: РЕЗУЛЬТАТ РАЗВЕДКИ -->
 <div id="modal-spy-result" class="modal">
   <div class="modal-content" style="text-align:center">
@@ -994,6 +816,46 @@
 </div>
 
 <script>
+/* ================= УТИЛИТЫ UI ================= */
+function vibrate(ms = 30) {
+  if (navigator.vibrate) { try { navigator.vibrate(ms); } catch(e) {} }
+}
+
+function showToast(text, type = '') {
+  const container = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = text;
+  container.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('fadeout');
+    setTimeout(() => t.remove(), 260);
+  }, 2400);
+}
+
+let confirmCallback = null;
+function showConfirm(title, text, onYes) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmText').textContent = text;
+  confirmCallback = onYes;
+  document.getElementById('modal-confirm').classList.add('active');
+}
+document.getElementById('confirmYes').addEventListener('click', () => {
+  closeModal('modal-confirm');
+  const cb = confirmCallback;
+  confirmCallback = null;
+  if (cb) cb();
+});
+
+function popElement(elOrId) {
+  const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+  if (!el) return;
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+  setTimeout(() => el.classList.remove('pop'), 450);
+}
+
 /* ================= МУЛЬТЯШНЫЕ АВАТАРКИ ================= */
 const CARTOON_AVATARS = [
   '🦊','🐻','🐸','🦁','🐼',
@@ -1023,18 +885,21 @@ function renderAvatarGrid(containerId, selected, onclickName) {
 }
 
 function selectJoinAvatar(em, btn) {
+  vibrate(15);
   selectedJoinAvatar = em;
   document.querySelectorAll('#joinAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
 }
 
 function selectAddPlayerAvatar(em, btn) {
+  vibrate(15);
   selectedAddPlayerAvatar = em;
   document.querySelectorAll('#addPlayerAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
 }
 
 function selectWalletAvatar(em, btn) {
+  vibrate(15);
   document.querySelectorAll('#walletAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
   if (playerGameState && playerGameState.players && playerGameState.players[myPlayerId]) {
@@ -1087,7 +952,7 @@ function ensureScannerLib(cb) {
   ], () => { scannerLibLoading = false; cb && cb(true); }, () => { scannerLibLoading = false; cb && cb(false); });
 }
 
-/* ================= УТИЛИТЫ QR ================= */
+/* ================= QR ================= */
 function renderQR(container, text, size = 200) {
   if (!container) return;
   container.innerHTML = '';
@@ -1097,11 +962,8 @@ function renderQR(container, text, size = 200) {
     container.appendChild(box);
     try {
       new window.QRCode(box, {
-        text: text,
-        width: size,
-        height: size,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
+        text: text, width: size, height: size,
+        colorDark: '#000000', colorLight: '#ffffff',
         correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 1
       });
     } catch (e) {
@@ -1110,11 +972,8 @@ function renderQR(container, text, size = 200) {
   } else {
     const box = document.createElement('div');
     box.className = 'qr-box';
-    box.style.color = '#000';
-    box.style.padding = '10px';
-    box.style.fontSize = '12px';
-    box.style.wordBreak = 'break-all';
-    box.textContent = text;
+    box.style.color = '#000'; box.style.padding = '10px'; box.style.fontSize = '12px';
+    box.style.wordBreak = 'break-all'; box.textContent = text;
     container.appendChild(box);
   }
 }
@@ -1130,7 +989,7 @@ function refreshVisibleQRs() {
   }
 }
 
-/* ================= MINI MQTT OVER WEBSOCKET ================= */
+/* ================= MINI MQTT ================= */
 const BROKER_URLS = [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt',
@@ -1140,64 +999,41 @@ const TOPIC_PREFIX = 'monopoly_bank_app_v5/';
 
 class MiniMQTT {
   constructor() {
-    this.ws = null;
-    this.connected = false;
-    this.brokerIndex = 0;
-    this.rx = new Uint8Array(0);
-    this.packetId = 1;
-    this.onConnectCb = null;
-    this.onMessageCb = null;
-    this.onStatusCb = null;
-    this.keepTimer = null;
-    this.manualClose = false;
-    this.subscriptions = [];
+    this.ws = null; this.connected = false; this.brokerIndex = 0;
+    this.rx = new Uint8Array(0); this.packetId = 1;
+    this.onConnectCb = null; this.onMessageCb = null; this.onStatusCb = null;
+    this.keepTimer = null; this.manualClose = false; this.subscriptions = [];
   }
-
   enc(str) { return new TextEncoder().encode(str); }
   dec(bytes) { return new TextDecoder().decode(bytes); }
-
   encodeLen(len) {
     const out = [];
-    do {
-      let b = len % 128;
-      len = Math.floor(len / 128);
-      if (len > 0) b |= 128;
-      out.push(b);
-    } while (len > 0);
+    do { let b = len % 128; len = Math.floor(len / 128); if (len > 0) b |= 128; out.push(b); } while (len > 0);
     return out;
   }
-
   appendRx(chunk) {
     const bytes = new Uint8Array(chunk);
     const merged = new Uint8Array(this.rx.length + bytes.length);
     merged.set(this.rx); merged.set(bytes, this.rx.length);
-    this.rx = merged;
-    this.parseRx();
+    this.rx = merged; this.parseRx();
   }
-
   parseRx() {
     while (this.rx.length >= 2) {
-      const first = this.rx[0];
-      const type = first >> 4;
-      let multiplier = 1, rem = 0, idx = 1, encByte;
-      let completeLen = false;
+      const first = this.rx[0]; const type = first >> 4;
+      let multiplier = 1, rem = 0, idx = 1, encByte; let completeLen = false;
       while (idx < this.rx.length) {
         encByte = this.rx[idx++];
-        rem += (encByte & 127) * multiplier;
-        multiplier *= 128;
+        rem += (encByte & 127) * multiplier; multiplier *= 128;
         if ((encByte & 128) === 0) { completeLen = true; break; }
         if (multiplier > 128 * 128 * 128) return;
       }
       if (!completeLen) return;
       if (this.rx.length < idx + rem) return;
-
       const packet = this.rx.slice(idx, idx + rem);
       this.rx = this.rx.slice(idx + rem);
-
       if (type === 2) {
         if (packet.length >= 2 && packet[1] === 0) {
-          this.connected = true;
-          this.setStatus(true);
+          this.connected = true; this.setStatus(true);
           this.startKeepalive();
           this.subscriptions.forEach(t => this._sendSubscribe(t));
           if (this.onConnectCb) this.onConnectCb();
@@ -1214,136 +1050,87 @@ class MiniMQTT {
       }
     }
   }
-
-  setStatus(ok) {
-    if (this.onStatusCb) this.onStatusCb(ok);
-  }
-
+  setStatus(ok) { if (this.onStatusCb) this.onStatusCb(ok); }
   connect(urlIndex = 0) {
     this.manualClose = false;
-    if (urlIndex >= BROKER_URLS.length) {
-      setTimeout(() => this.connect(0), 4000);
-      return;
-    }
+    if (urlIndex >= BROKER_URLS.length) { setTimeout(() => this.connect(0), 4000); return; }
     this.brokerIndex = urlIndex;
     const url = BROKER_URLS[urlIndex];
     try {
       if (this.ws) { try { this.ws.close(); } catch(e) {} }
-      this.connected = false;
-      this.rx = new Uint8Array(0);
-      this.setStatus(false);
-      this.ws = new WebSocket(url);
-      this.ws.binaryType = 'arraybuffer';
-
+      this.connected = false; this.rx = new Uint8Array(0); this.setStatus(false);
+      this.ws = new WebSocket(url); this.ws.binaryType = 'arraybuffer';
       this.ws.onopen = () => {
         const clientId = 'mb_' + Math.random().toString(36).slice(2, 10);
         const cid = this.enc(clientId);
-        const varHeader = new Uint8Array([
-          0x00, 0x04, 0x4D, 0x51, 0x54, 0x54,
-          0x04, 0x02, 0x00, 0x3C
-        ]);
+        const varHeader = new Uint8Array([0x00,0x04,0x4D,0x51,0x54,0x54,0x04,0x02,0x00,0x3C]);
         const remLen = varHeader.length + 2 + cid.length;
         const pkt = new Uint8Array(1 + this.encodeLen(remLen).length + remLen);
-        let p = 0;
-        pkt[p++] = 0x10;
+        let p = 0; pkt[p++] = 0x10;
         this.encodeLen(remLen).forEach(b => pkt[p++] = b);
         pkt.set(varHeader, p); p += varHeader.length;
-        pkt[p++] = (cid.length >> 8) & 0xFF;
-        pkt[p++] = cid.length & 0xFF;
-        pkt.set(cid, p);
-        this.ws.send(pkt);
+        pkt[p++] = (cid.length >> 8) & 0xFF; pkt[p++] = cid.length & 0xFF;
+        pkt.set(cid, p); this.ws.send(pkt);
       };
-
-      this.ws.onmessage = (ev) => {
-        if (ev.data instanceof ArrayBuffer) this.appendRx(ev.data);
-      };
-
-      this.ws.onerror = () => {
-        this.connected = false;
-        this.setStatus(false);
-      };
-
+      this.ws.onmessage = (ev) => { if (ev.data instanceof ArrayBuffer) this.appendRx(ev.data); };
+      this.ws.onerror = () => { this.connected = false; this.setStatus(false); };
       this.ws.onclose = () => {
-        this.connected = false;
-        this.stopKeepalive();
-        this.setStatus(false);
-        if (!this.manualClose) {
-          setTimeout(() => {
-            if (!this.manualClose) this.connect((this.brokerIndex + 1) % BROKER_URLS.length);
-          }, 1500);
-        }
+        this.connected = false; this.stopKeepalive(); this.setStatus(false);
+        if (!this.manualClose) setTimeout(() => { if (!this.manualClose) this.connect((this.brokerIndex + 1) % BROKER_URLS.length); }, 1500);
       };
-    } catch (e) {
-      setTimeout(() => this.connect((urlIndex + 1) % BROKER_URLS.length), 2000);
-    }
+    } catch (e) { setTimeout(() => this.connect((urlIndex + 1) % BROKER_URLS.length), 2000); }
   }
-
   startKeepalive() {
     this.stopKeepalive();
     this.keepTimer = setInterval(() => {
-      if (this.connected && this.ws && this.ws.readyState === 1) {
-        try { this.ws.send(new Uint8Array([0xC0, 0x00])); } catch(e) {}
-      }
+      if (this.connected && this.ws && this.ws.readyState === 1) { try { this.ws.send(new Uint8Array([0xC0, 0x00])); } catch(e) {} }
     }, 25000);
   }
-  stopKeepalive() {
-    if (this.keepTimer) { clearInterval(this.keepTimer); this.keepTimer = null; }
-  }
-
+  stopKeepalive() { if (this.keepTimer) { clearInterval(this.keepTimer); this.keepTimer = null; } }
   subscribe(topic) {
     if (!this.subscriptions.includes(topic)) this.subscriptions.push(topic);
     if (this.connected) this._sendSubscribe(topic);
   }
-
   _sendSubscribe(topic) {
     const topicBytes = this.enc(topic);
-    const pid = this.packetId++;
-    if (this.packetId > 65535) this.packetId = 1;
+    const pid = this.packetId++; if (this.packetId > 65535) this.packetId = 1;
     const remLen = 2 + 2 + topicBytes.length + 1;
     const pkt = new Uint8Array(1 + this.encodeLen(remLen).length + remLen);
-    let p = 0;
-    pkt[p++] = 0x82;
+    let p = 0; pkt[p++] = 0x82;
     this.encodeLen(remLen).forEach(b => pkt[p++] = b);
-    pkt[p++] = (pid >> 8) & 0xFF;
-    pkt[p++] = pid & 0xFF;
-    pkt[p++] = (topicBytes.length >> 8) & 0xFF;
-    pkt[p++] = topicBytes.length & 0xFF;
-    pkt.set(topicBytes, p); p += topicBytes.length;
-    pkt[p++] = 0x00;
+    pkt[p++] = (pid >> 8) & 0xFF; pkt[p++] = pid & 0xFF;
+    pkt[p++] = (topicBytes.length >> 8) & 0xFF; pkt[p++] = topicBytes.length & 0xFF;
+    pkt.set(topicBytes, p); p += topicBytes.length; pkt[p++] = 0x00;
     try { this.ws.send(pkt); } catch(e) {}
   }
-
   publish(topic, payloadStr, retain = false) {
     if (!this.connected || !this.ws || this.ws.readyState !== 1) return false;
     const topicBytes = this.enc(topic);
     const payloadBytes = this.enc(payloadStr);
     const remLen = 2 + topicBytes.length + payloadBytes.length;
     const pkt = new Uint8Array(1 + this.encodeLen(remLen).length + remLen);
-    let p = 0;
-    pkt[p++] = retain ? 0x31 : 0x30;
+    let p = 0; pkt[p++] = retain ? 0x31 : 0x30;
     this.encodeLen(remLen).forEach(b => pkt[p++] = b);
-    pkt[p++] = (topicBytes.length >> 8) & 0xFF;
-    pkt[p++] = topicBytes.length & 0xFF;
+    pkt[p++] = (topicBytes.length >> 8) & 0xFF; pkt[p++] = topicBytes.length & 0xFF;
     pkt.set(topicBytes, p); p += topicBytes.length;
     pkt.set(payloadBytes, p);
     try { this.ws.send(pkt); return true; } catch(e) { return false; }
   }
-
   disconnect() {
-    this.manualClose = true;
-    this.stopKeepalive();
+    this.manualClose = true; this.stopKeepalive();
     if (this.ws) { try { this.ws.close(); } catch(e) {} this.ws = null; }
-    this.connected = false;
-    this.subscriptions = [];
+    this.connected = false; this.subscriptions = [];
   }
 }
 
 /* ================= СОСТОЯНИЕ ================= */
+const DEFAULT_BANK_BALANCE = 100000;
+
 let mqtt = null;
 let gameCode = null;
 let isHost = false;
 let myPlayerId = null;
-let hostState = { players: {}, transactions: {}, bankBalance: 0 };
+let hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE };
 let playerGameState = null;
 let joinRetryTimer = null;
 let pendingPlayerName = null;
@@ -1367,6 +1154,13 @@ let ownBalanceHideTimer = null;
 
 let spiedInfo = {};
 let spiedExpiryTimers = {};
+
+// Undo
+let lastUndo = null; // { txId, expiresAt }
+let undoInterval = null;
+
+// Wallet balance tracking for pop animation
+let lastWalletBalance = null;
 
 function makeCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1419,11 +1213,11 @@ function initMQTT() {
 }
 
 function normalizeState(st) {
-  if (!st || typeof st !== 'object') return { players: {}, transactions: {}, bankBalance: 0 };
+  if (!st || typeof st !== 'object') return { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE };
   return {
     players: st.players && typeof st.players === 'object' ? st.players : {},
     transactions: st.transactions && typeof st.transactions === 'object' ? st.transactions : {},
-    bankBalance: typeof st.bankBalance === 'number' ? st.bankBalance : 0
+    bankBalance: typeof st.bankBalance === 'number' ? st.bankBalance : DEFAULT_BANK_BALANCE
   };
 }
 
@@ -1438,10 +1232,7 @@ function handleMQTTMessage(topic, payload) {
       const st = normalizeState(JSON.parse(payload));
       if (isHost) {
         if (!hostState.players || Object.keys(hostState.players).length === 0) {
-          hostState = st;
-          saveHostState();
-          renderHostUI();
-          refreshVisibleQRs();
+          hostState = st; saveHostState(); renderHostUI(); refreshVisibleQRs();
         }
       } else {
         playerGameState = st;
@@ -1457,33 +1248,23 @@ function handleMQTTMessage(topic, payload) {
       if (msg && msg.id && msg.name) {
         if (!hostState.players[msg.id]) {
           hostState.players[msg.id] = {
-            id: msg.id,
-            name: msg.name,
-            balance: 1500,
+            id: msg.id, name: msg.name, balance: 1500,
             avatar: msg.avatar || randomAvatar()
           };
-          saveHostState();
-          publishHostState();
-          renderHostUI();
+          saveHostState(); publishHostState(); renderHostUI();
         } else if (msg.avatar && hostState.players[msg.id].avatar !== msg.avatar) {
           hostState.players[msg.id].avatar = msg.avatar;
-          saveHostState();
-          publishHostState();
-          renderHostUI();
+          saveHostState(); publishHostState(); renderHostUI();
         }
       }
     } else if (type === 'action' && isHost) {
       const act = JSON.parse(payload);
       if (!act) return;
-      if (act.type === 'spy') {
-        processSpyAction(act);
-      } else if (act.type === 'avatar') {
+      if (act.type === 'spy') processSpyAction(act);
+      else if (act.type === 'avatar') {
         const pl = hostState.players[act.id];
         if (pl && act.avatar) {
-          pl.avatar = act.avatar;
-          saveHostState();
-          publishHostState();
-          renderHostUI();
+          pl.avatar = act.avatar; saveHostState(); publishHostState(); renderHostUI();
         }
       }
     } else if (type === 'spy' && !isHost) {
@@ -1514,28 +1295,18 @@ function processSpyAction(act) {
   hostState.bankBalance = (hostState.bankBalance || 0) + cost;
 
   const txId = 'T' + Date.now() + '_spy';
-  hostState.transactions[txId] = {
-    from: from.id,
-    to: 'BANK',
-    amount: cost,
-    timestamp: Date.now()
-  };
+  hostState.transactions[txId] = { from: from.id, to: 'BANK', amount: cost, timestamp: Date.now() };
 
-  saveHostState();
-  publishHostState();
-  renderHostUI();
+  saveHostState(); publishHostState(); renderHostUI();
 
   mqtt.publish(TOPIC_PREFIX + gameCode + '/spy/' + from.id, JSON.stringify({
-    targetId: target.id,
-    targetName: target.name,
-    targetAvatar: getPlayerAvatar(target),
-    targetBalance: target.balance,
-    cost,
-    timestamp: Date.now()
+    targetId: target.id, targetName: target.name,
+    targetAvatar: getPlayerAvatar(target), targetBalance: target.balance,
+    cost, timestamp: Date.now()
   }));
 }
 
-/* ================= ХРАНЕНИЕ ВЕДУЩЕГО ================= */
+/* ================= ХРАНЕНИЕ ================= */
 function saveHostState() {
   if (!gameCode || !isHost) return;
   localStorage.setItem('mb_host_code', gameCode);
@@ -1562,35 +1333,32 @@ function refreshResumeButton() {
 
 /* ================= СОЗДАНИЕ / ВОССТАНОВЛЕНИЕ ================= */
 function createNewGame() {
+  vibrate(20);
   gameCode = makeCode();
   isHost = true;
-  hostState = { players: {}, transactions: {}, bankBalance: 0 };
+  hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE };
   saveHostState();
   enterHostMode();
 }
 
 function resumeHostGame() {
+  vibrate(20);
   const code = localStorage.getItem('mb_host_code');
   const raw = code ? localStorage.getItem('mb_host_state_' + code) : null;
   if (!code || !raw) return;
-  gameCode = code;
-  isHost = true;
-  try { hostState = normalizeState(JSON.parse(raw)); } catch(e) { hostState = { players: {}, transactions: {}, bankBalance: 0 }; }
+  gameCode = code; isHost = true;
+  try { hostState = normalizeState(JSON.parse(raw)); } catch(e) { hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE }; }
   enterHostMode();
 }
 
 function restoreHostByCode() {
   const code = document.getElementById('restoreCodeInput').value.trim().toUpperCase();
-  if (!code || code.length < 4) { alert('Введите код игры'); return; }
-  gameCode = code;
-  isHost = true;
-  hostState = { players: {}, transactions: {}, bankBalance: 0 };
+  if (!code || code.length < 4) { showToast('Введите код игры', 'error'); return; }
+  gameCode = code; isHost = true;
+  hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE };
   let gotState = false;
   const timer = setTimeout(() => {
-    if (!gotState) {
-      saveHostState();
-      enterHostMode();
-    }
+    if (!gotState) { saveHostState(); enterHostMode(); }
   }, 2500);
 
   if (mqtt) mqtt.disconnect();
@@ -1606,12 +1374,8 @@ function restoreHostByCode() {
       try {
         const st = normalizeState(JSON.parse(payload));
         if (st.players && Object.keys(st.players).length > 0) {
-          gotState = true;
-          clearTimeout(timer);
-          hostState = st;
-          saveHostState();
-          enterHostMode();
-          return;
+          gotState = true; clearTimeout(timer);
+          hostState = st; saveHostState(); enterHostMode(); return;
         }
       } catch(e) {}
     }
@@ -1625,27 +1389,83 @@ function enterHostMode() {
   renderHostUI();
   refreshVisibleQRs();
   if (!mqtt) initMQTT();
-  else {
-    mqtt.disconnect();
-    initMQTT();
-  }
+  else { mqtt.disconnect(); initMQTT(); }
 }
 
 function hostExitToStart() {
   if (mqtt) mqtt.disconnect();
-  mqtt = null;
-  isHost = false;
-  gameCode = null;
+  mqtt = null; isHost = false; gameCode = null;
+  lastUndo = null;
   goStart();
 }
 
 function goStart() {
   if (mqtt) { mqtt.disconnect(); mqtt = null; }
-  isHost = false;
-  gameCode = null;
+  isHost = false; gameCode = null;
   stopJoinRetry();
   refreshResumeButton();
   showScreen('screen-start');
+}
+
+/* ================= UNDO ================= */
+function setUndo(txId) {
+  lastUndo = { txId, expiresAt: Date.now() + 30000 };
+  updateUndoButton();
+  if (!undoInterval) {
+    undoInterval = setInterval(updateUndoButton, 1000);
+  }
+}
+
+function updateUndoButton() {
+  const btn = document.getElementById('undoBtn');
+  if (!btn) return;
+  if (lastUndo && lastUndo.expiresAt > Date.now()) {
+    const left = Math.ceil((lastUndo.expiresAt - Date.now()) / 1000);
+    btn.textContent = `↩️ Отменить (${left}с)`;
+    btn.style.display = 'inline-block';
+  } else {
+    btn.style.display = 'none';
+    if (lastUndo) lastUndo = null;
+  }
+}
+
+function undoLast() {
+  if (!lastUndo) return;
+  const tx = hostState.transactions[lastUndo.txId];
+  if (!tx) { lastUndo = null; updateUndoButton(); return; }
+
+  vibrate(30);
+  const affectedIds = [];
+
+  if (tx.from === 'BANK') {
+    const p = hostState.players[tx.to];
+    if (p) { p.balance -= tx.amount; affectedIds.push(p.id); }
+    hostState.bankBalance = (hostState.bankBalance || 0) + tx.amount;
+  } else if (tx.to === 'BANK') {
+    const p = hostState.players[tx.from];
+    if (p) { p.balance += tx.amount; affectedIds.push(p.id); }
+    hostState.bankBalance = (hostState.bankBalance || 0) - tx.amount;
+  } else {
+    const from = hostState.players[tx.from];
+    const to = hostState.players[tx.to];
+    if (from) { from.balance += tx.amount; affectedIds.push(from.id); }
+    if (to) { to.balance -= tx.amount; affectedIds.push(to.id); }
+  }
+
+  delete hostState.transactions[lastUndo.txId];
+  lastUndo = null;
+  updateUndoButton();
+
+  saveHostState();
+  publishHostState();
+  renderHostUI();
+
+  // анимация
+  affectedIds.forEach(id => {
+    setTimeout(() => popElement(`hbal-${id}`), 50);
+  });
+
+  showToast('↩️ Операция отменена', 'success');
 }
 
 /* ================= РЕНДЕР ВЕДУЩЕГО ================= */
@@ -1663,16 +1483,22 @@ function renderHostUI() {
   if (players.length === 0) {
     listEl.innerHTML = '<div class="empty">Пока никого нет. Покажи QR друзьям или добавь вручную 🍻</div>';
   } else {
+    // Найти лидера
+    const maxBal = Math.max(...players.map(p => p.balance || 0));
     listEl.innerHTML = players.map((p, idx) => {
       const rev = !!revealedHostPlayers[p.id];
       const av = getPlayerAvatar(p);
       const hue = (idx * 67) % 360;
+      const isLeader = p.balance === maxBal && p.balance > 0 && players.length > 1;
+      const isBankrupt = p.balance <= 0;
+      const crown = isLeader ? '👑 ' : '';
+      const bankruptBadge = isBankrupt ? '<div style="font-size:11px;color:var(--coral);font-weight:800;margin-top:3px">💀 Банкрот</div>' : '';
       return `
       <div class="player-row" onclick="openOperationModal('${p.id}')">
         <div style="display:flex;align-items:center;gap:12px">
           <div class="avatar" style="background:linear-gradient(135deg, hsla(${hue},75%,55%,0.25), hsla(${(hue+40)%360},75%,40%,0.25))">${av}</div>
           <div>
-            <div style="font-weight:800;font-size:16px">${escapeHtml(p.name)}</div>
+            <div style="font-weight:800;font-size:16px">${crown}${escapeHtml(p.name)}</div>
             <div style="font-size:11px;color:var(--text-dim)">${p.id}</div>
           </div>
         </div>
@@ -1682,16 +1508,19 @@ function renderHostUI() {
                onclick="toggleHostPlayerBalance(event, '${p.id}')">
             ${rev ? money(p.balance) + ' ₽' : '👁 •••• ₽'}
           </div>
+          ${bankruptBadge}
           <div style="font-size:11px;color:var(--cyan);margin-top:4px">тап для операции</div>
         </div>
       </div>`;
     }).join('');
   }
   renderHostHistory();
+  updateUndoButton();
 }
 
 function toggleHostPlayerBalance(ev, playerId) {
   ev.stopPropagation();
+  vibrate(15);
   const p = hostState.players[playerId];
   if (!p) return;
   if (revealedHostPlayers[playerId]) {
@@ -1710,6 +1539,7 @@ function toggleHostPlayerBalance(ev, playerId) {
 }
 
 function toggleHostBank() {
+  vibrate(15);
   if (hostBankRevealed) {
     hostBankRevealed = false;
     if (hostBankHideTimer) { clearTimeout(hostBankHideTimer); hostBankHideTimer = null; }
@@ -1744,6 +1574,7 @@ function renderHostHistory() {
 }
 
 function openJoinQRModal() {
+  vibrate(15);
   if (!gameCode) return;
   document.getElementById('modalJoinCode').textContent = gameCode;
   document.getElementById('modalJoinUrl').textContent = getJoinUrl();
@@ -1753,6 +1584,7 @@ function openJoinQRModal() {
 
 /* ================= ДОБАВЛЕНИЕ ИГРОКА ВРУЧНУЮ ================= */
 function openAddPlayerModal() {
+  vibrate(15);
   document.getElementById('newPlayerName').value = '';
   document.getElementById('newPlayerBalance').value = 1500;
   selectedAddPlayerAvatar = randomAvatar();
@@ -1760,27 +1592,25 @@ function openAddPlayerModal() {
   document.getElementById('modal-add-player').classList.add('active');
 }
 function addPlayerManually() {
+  vibrate(20);
   const name = document.getElementById('newPlayerName').value.trim();
   const bal = parseInt(document.getElementById('newPlayerBalance').value, 10) || 0;
-  if (!name) { alert('Введите имя'); return; }
+  if (!name) { showToast('Введите имя', 'error'); return; }
   const id = uid();
   hostState.players[id] = { id, name, balance: bal, avatar: selectedAddPlayerAvatar || randomAvatar() };
-  saveHostState();
-  publishHostState();
-  renderHostUI();
+  saveHostState(); publishHostState(); renderHostUI();
   closeModal('modal-add-player');
+  showToast(`✅ ${name} добавлен`, 'success');
 }
 
-/* ================= СКАНЕР (ТОЛЬКО ВХОД ИГРОКА ПО QR) ================= */
+/* ================= СКАНЕР (ТОЛЬКО ВХОД ИГРОКА) ================= */
 function openPlayerJoinScanner() {
+  vibrate(15);
   document.getElementById('scannerTitle').textContent = '📷 Войти по QR-коду игры';
   document.getElementById('scannerStatus').textContent = 'Загрузка сканера...';
   document.getElementById('modal-scanner').classList.add('active');
   ensureScannerLib((ok) => {
-    if (!ok) {
-      document.getElementById('scannerStatus').textContent = 'Не удалось загрузить библиотеку сканера.';
-      return;
-    }
+    if (!ok) { document.getElementById('scannerStatus').textContent = 'Не удалось загрузить библиотеку сканера.'; return; }
     document.getElementById('scannerStatus').textContent = 'Наведите камеру на QR ведущего';
     startScan();
   });
@@ -1794,6 +1624,7 @@ function startScan() {
     { facingMode: "environment" },
     { fps: 10, qrbox: { width: 220, height: 220 } },
     (decodedText) => {
+      vibrate(30);
       stopScan();
       closeModal('modal-scanner');
       handlePlayerJoinQR(decodedText);
@@ -1825,12 +1656,13 @@ function handlePlayerJoinQR(text) {
       if (/^[A-Z0-9]{4,8}$/i.test(text.trim())) code = text.trim().toUpperCase();
     }
   }
-  if (!code) { alert('Не удалось распознать код игры в QR'); return; }
+  if (!code) { showToast('Не удалось распознать код игры в QR', 'error'); return; }
   location.href = location.pathname + '?game=' + code;
 }
 
 /* ================= ОПЕРАЦИИ ================= */
 function openOperationModal(playerId) {
+  vibrate(20);
   const player = hostState.players[playerId];
   if (!player) return;
   currentScannedPlayerId = playerId;
@@ -1857,6 +1689,7 @@ function openOperationModal(playerId) {
 }
 
 function selectOpType(btn, type) {
+  vibrate(15);
   opType = type;
   document.querySelectorAll('.op-types button').forEach(b => b.classList.toggle('active', b === btn));
   document.getElementById('targetWrap').style.display = (type === 'player-to-player') ? 'block' : 'none';
@@ -1864,62 +1697,100 @@ function selectOpType(btn, type) {
 }
 
 function selectTarget(btn, id) {
+  vibrate(15);
   opTargetId = id;
   document.querySelectorAll('#targetList button').forEach(b => b.classList.toggle('active', b === btn));
 }
 
 function calcDigit(d) {
+  vibrate(10);
   if (calcValue.length >= 9) return;
   if (calcValue === '0') calcValue = '';
   calcValue += d;
   document.getElementById('calcDisplay').textContent = calcValue || '0';
 }
 function calcBack() {
+  vibrate(10);
   calcValue = calcValue.slice(0, -1);
   document.getElementById('calcDisplay').textContent = calcValue || '0';
 }
 function calcClear() {
+  vibrate(15);
   calcValue = '';
   document.getElementById('calcDisplay').textContent = '0';
 }
 
+function quickAmount(action) {
+  vibrate(15);
+  const cur = parseInt(calcValue || '0', 10);
+  if (action === 'max') {
+    const player = hostState.players[currentScannedPlayerId];
+    const maxVal = Math.max(0, player?.balance || 0);
+    calcValue = String(maxVal);
+  } else if (action === '*2') {
+    const next = cur * 2;
+    calcValue = next > 0 ? String(next) : '';
+  } else if (action.startsWith('+')) {
+    const add = parseInt(action.slice(1), 10);
+    calcValue = String(cur + add);
+  }
+  document.getElementById('calcDisplay').textContent = calcValue || '0';
+}
+
 function executeOperation() {
   const amount = parseInt(calcValue || '0', 10);
-  if (!amount || amount <= 0) { alert('Введите сумму'); return; }
+  if (!amount || amount <= 0) { showToast('Введите сумму', 'error'); return; }
   const player = hostState.players[currentScannedPlayerId];
   if (!player) return;
 
+  vibrate(35);
   const txId = 'T' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  let affectedIds = [];
+  let toastMsg = '';
 
   if (opType === 'bank-to-player') {
     player.balance += amount;
     hostState.bankBalance = (hostState.bankBalance || 0) - amount;
     hostState.transactions[txId] = { from: 'BANK', to: player.id, amount, timestamp: Date.now() };
+    affectedIds = [player.id];
+    toastMsg = `💰 +${money(amount)} ₽ → ${player.name}`;
   } else if (opType === 'player-to-bank') {
-    if (player.balance < amount) { alert('Недостаточно средств'); return; }
+    if (player.balance < amount) { showToast('Недостаточно средств', 'error'); return; }
     player.balance -= amount;
     hostState.bankBalance = (hostState.bankBalance || 0) + amount;
     hostState.transactions[txId] = { from: player.id, to: 'BANK', amount, timestamp: Date.now() };
+    affectedIds = [player.id];
+    toastMsg = `💸 −${money(amount)} ₽ у ${player.name}`;
   } else if (opType === 'player-to-player') {
-    if (!opTargetId) { alert('Выберите получателя'); return; }
+    if (!opTargetId) { showToast('Выберите получателя', 'error'); return; }
     const target = hostState.players[opTargetId];
-    if (!target) { alert('Получатель не найден'); return; }
-    if (player.balance < amount) { alert('Недостаточно средств'); return; }
+    if (!target) { showToast('Получатель не найден', 'error'); return; }
+    if (player.balance < amount) { showToast('Недостаточно средств', 'error'); return; }
     player.balance -= amount;
     target.balance += amount;
     hostState.transactions[txId] = { from: player.id, to: target.id, amount, timestamp: Date.now() };
+    affectedIds = [player.id, target.id];
+    toastMsg = `↔️ ${money(amount)} ₽ → ${target.name}`;
   }
 
+  setUndo(txId);
   saveHostState();
   publishHostState();
   renderHostUI();
   closeModal('modal-operation');
+  showToast(toastMsg, 'success');
+
+  // pop animation
+  affectedIds.forEach(id => {
+    setTimeout(() => popElement(`hbal-${id}`), 60);
+  });
 }
 
 /* ================= РЕЖИМ ИГРОКА ================= */
 function joinByCodeFromStart() {
+  vibrate(15);
   const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-  if (!code || code.length < 4) { alert('Введите код игры'); return; }
+  if (!code || code.length < 4) { showToast('Введите код игры', 'error'); return; }
   location.href = location.pathname + '?game=' + code;
 }
 
@@ -1929,6 +1800,7 @@ function startPlayerMode(code) {
   myPlayerId = localStorage.getItem('mb_player_' + code) || null;
   playerGameState = null;
   pendingPlayerName = null;
+  lastWalletBalance = null;
 
   document.getElementById('joinGameCodeLabel').textContent = code;
   selectedJoinAvatar = randomAvatar();
@@ -1941,20 +1813,16 @@ function startPlayerMode(code) {
 
 function sendJoinMessage() {
   if (!mqtt || !mqtt.connected || !pendingPlayerName || !myPlayerId) return;
-  mqtt.publish(
-    TOPIC_PREFIX + gameCode + '/join',
-    JSON.stringify({
-      id: myPlayerId,
-      name: pendingPlayerName,
-      avatar: pendingPlayerAvatar || selectedJoinAvatar || randomAvatar()
-    }),
-    false
-  );
+  mqtt.publish(TOPIC_PREFIX + gameCode + '/join', JSON.stringify({
+    id: myPlayerId, name: pendingPlayerName,
+    avatar: pendingPlayerAvatar || selectedJoinAvatar || randomAvatar()
+  }), false);
 }
 
 function registerPlayer() {
+  vibrate(20);
   const name = document.getElementById('playerNameInput').value.trim();
-  if (!name) { alert('Введите имя'); return; }
+  if (!name) { showToast('Введите имя', 'error'); return; }
   pendingPlayerName = name;
   pendingPlayerAvatar = selectedJoinAvatar || randomAvatar();
 
@@ -1996,11 +1864,10 @@ function startJoinRetry() {
     document.getElementById('joinStatus').textContent = 'Ожидание ответа ведущего... (' + attempts + ')';
   }, 1500);
 }
-function stopJoinRetry() {
-  if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; }
-}
+function stopJoinRetry() { if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; } }
 
 function toggleOwnBalance() {
+  vibrate(15);
   if (ownBalanceRevealed) {
     ownBalanceRevealed = false;
     if (ownBalanceHideTimer) { clearTimeout(ownBalanceHideTimer); ownBalanceHideTimer = null; }
@@ -2008,15 +1875,14 @@ function toggleOwnBalance() {
     ownBalanceRevealed = true;
     if (ownBalanceHideTimer) clearTimeout(ownBalanceHideTimer);
     ownBalanceHideTimer = setTimeout(() => {
-      ownBalanceRevealed = false;
-      ownBalanceHideTimer = null;
-      renderPlayerWallet();
+      ownBalanceRevealed = false; ownBalanceHideTimer = null; renderPlayerWallet();
     }, 6000);
   }
   renderPlayerWallet();
 }
 
 function openWalletAvatarModal() {
+  vibrate(15);
   if (!playerGameState || !myPlayerId) return;
   const p = playerGameState.players?.[myPlayerId];
   const cur = getPlayerAvatar(p);
@@ -2031,9 +1897,16 @@ function renderPlayerWallet() {
 
   document.getElementById('walletAvatarLabel').textContent = getPlayerAvatar(p);
   document.getElementById('walletPlayerName').textContent = p.name;
+
   const balEl = document.getElementById('walletBalance');
   balEl.textContent = ownBalanceRevealed ? money(p.balance) + ' ₽' : '👁 •••• ₽';
   balEl.className = 'balance-pill' + (ownBalanceRevealed ? '' : ' masked') + (p.balance < 0 ? ' negative' : '');
+
+  // pop animation при изменении
+  if (lastWalletBalance !== null && lastWalletBalance !== p.balance) {
+    popElement(balEl);
+  }
+  lastWalletBalance = p.balance;
 
   renderSpyTargets(p);
   renderPlayerHistory(p);
@@ -2047,53 +1920,50 @@ function renderSpyTargets(me) {
     return;
   }
   const now = Date.now();
+  const cost = Math.max(1, Math.round((me.balance || 0) * 0.3));
   el.innerHTML = others.map(o => {
     const info = spiedInfo[o.id];
     const active = info && info.expiresAt > now;
     const av = getPlayerAvatar(o);
     const label = active
       ? `🕵️ ${av} ${escapeHtml(o.name)}: ${money(info.balance)} ₽`
-      : `🔍 ${av} ${escapeHtml(o.name)} (узнать)`;
+      : `🔍 ${av} ${escapeHtml(o.name)} — ${money(cost)} ₽`;
     return `<button class="spy-btn ${active ? 'revealed' : ''}" onclick="requestSpy('${o.id}')">${label}</button>`;
   }).join('');
 }
 
 function requestSpy(targetId) {
+  vibrate(15);
   if (!playerGameState || !myPlayerId) return;
   const me = playerGameState.players[myPlayerId];
   const target = playerGameState.players[targetId];
   if (!me || !target) return;
 
-  if ((me.balance || 0) <= 0) {
-    alert('У вас нет капитала для разведки');
-    return;
-  }
-  const cost = Math.max(1, Math.round(me.balance * 0.3));
-  if (!confirm(`Разведать баланс игрока ${target.name} за ${money(cost)} ₽ (30% вашего капитала)?`)) return;
+  if ((me.balance || 0) <= 0) { showToast('У вас нет капитала для разведки', 'error'); return; }
 
-  if (mqtt && mqtt.connected) {
-    mqtt.publish(TOPIC_PREFIX + gameCode + '/action', JSON.stringify({
-      type: 'spy',
-      from: myPlayerId,
-      target: targetId,
-      timestamp: Date.now()
-    }));
-  } else {
-    alert('Нет соединения с ведущим. Подождите...');
-  }
+  const cost = Math.max(1, Math.round(me.balance * 0.3));
+  showConfirm(
+    '🕵️ Разведка',
+    `Разведать баланс игрока ${target.name} за ${money(cost)} ₽ (30% вашего капитала)?`,
+    () => {
+      vibrate(25);
+      if (mqtt && mqtt.connected) {
+        mqtt.publish(TOPIC_PREFIX + gameCode + '/action', JSON.stringify({
+          type: 'spy', from: myPlayerId, target: targetId, timestamp: Date.now()
+        }));
+      } else {
+        showToast('Нет соединения с ведущим', 'error');
+      }
+    }
+  );
 }
 
 function handleSpyResult(res) {
-  if (res.error) {
-    alert(res.error);
-    return;
-  }
+  if (res.error) { showToast(res.error, 'error'); return; }
   const expiresAt = Date.now() + 30000;
   spiedInfo[res.targetId] = {
-    name: res.targetName,
-    balance: res.targetBalance,
-    cost: res.cost,
-    expiresAt
+    name: res.targetName, balance: res.targetBalance,
+    cost: res.cost, expiresAt
   };
 
   if (spiedExpiryTimers[res.targetId]) clearTimeout(spiedExpiryTimers[res.targetId]);

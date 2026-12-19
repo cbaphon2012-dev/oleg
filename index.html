@@ -10,13 +10,11 @@
   :root {
     --bg-deep: #11091d;
     --bg-card: rgba(36, 24, 58, 0.85);
-    --bg-card-solid: #24183a;
     --border-soft: rgba(255, 255, 255, 0.1);
     --text-main: #f8fafc;
     --text-muted: #a78bfa;
     --text-dim: #7c6f9b;
     --gold: #fbbf24;
-    --gold-2: #f59e0b;
     --emerald: #10b981;
     --emerald-dark: #059669;
     --coral: #fb7185;
@@ -25,8 +23,6 @@
     --violet-dark: #6d28d9;
     --cyan: #22d3ee;
     --radius-lg: 22px;
-    --radius-md: 16px;
-    --radius-sm: 12px;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -170,9 +166,7 @@
     border: 1px solid rgba(251, 191, 36, 0.35);
   }
 
-  .bank-card h3 {
-    color: var(--gold);
-  }
+  .bank-card h3 { color: var(--gold); }
 
   .player-row {
     display: flex;
@@ -193,37 +187,17 @@
   .player-row:last-child { border-bottom: none; }
 
   .avatar {
-    width: 40px;
-    height: 40px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-weight: 800;
-    font-size: 17px;
-    color: #fff;
-    background: linear-gradient(135deg, var(--violet), var(--coral));
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    font-size: 25px;
+    line-height: 1;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     flex-shrink: 0;
-  }
-
-  .balance {
-    font-weight: 800;
-    color: var(--emerald);
-    font-size: 18px;
-  }
-
-  .balance.negative { color: var(--coral); }
-
-  .balance.masked {
-    color: var(--text-muted);
-    letter-spacing: 1.5px;
-    font-size: 15px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px dashed rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    padding: 4px 12px;
-    display: inline-block;
   }
 
   .balance-pill {
@@ -283,6 +257,37 @@
     display: block;
     margin-top: 10px;
     font-weight: 600;
+  }
+
+  /* СЕТКА АВАТАРОК */
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 8px 0 12px;
+  }
+
+  .avatar-option {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    background: rgba(15, 9, 26, 0.65);
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    padding: 0;
+  }
+
+  .avatar-option:active { transform: scale(0.9); }
+
+  .avatar-option.selected {
+    border-color: var(--gold);
+    background: rgba(251, 191, 36, 0.22);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    transform: scale(1.05);
   }
 
   #qrReader {
@@ -486,14 +491,8 @@
   }
 
   .calc-grid button.wide { grid-column: span 2; }
-  .calc-grid button.back {
-    background: #4a3b63;
-    font-size: 18px;
-  }
-  .calc-grid button.clear {
-    background: linear-gradient(135deg, var(--coral), var(--coral-dark));
-    font-size: 18px;
-  }
+  .calc-grid button.back { background: #4a3b63; font-size: 18px; }
+  .calc-grid button.clear { background: linear-gradient(135deg, var(--coral), var(--coral-dark)); font-size: 18px; }
 
   .game-code-big {
     font-size: 34px;
@@ -622,14 +621,13 @@
       <button class="secondary" onclick="hostExitToStart()">🏠 Домой</button>
       <button class="primary" onclick="openAddPlayerModal()">➕ Игрок</button>
       <button class="primary" onclick="openJoinQRModal()">📱 QR входа</button>
-      <button class="primary" onclick="openScannerModal()">📷 Сканер</button>
     </div>
   </header>
 
   <!-- КАССА БАНКА -->
   <div class="card bank-card" style="text-align:center">
     <h3 style="margin-top:0">💰 Касса банка</h3>
-    <div id="hostBankBalance" class="balance-pill masked" style="font-size:28px;padding:8px 22px" onclick="toggleHostBank()">•••• ₽</div>
+    <div id="hostBankBalance" class="balance-pill masked" style="font-size:28px;padding:8px 22px" onclick="toggleHostBank()">👁 •••• ₽</div>
     <div class="hint">тапни по сумме, чтобы подсмотреть</div>
   </div>
 
@@ -654,7 +652,7 @@
   </div>
 </div>
 
-<!-- ЭКРАН ВВОДА ИМЕНИ ИГРОКА -->
+<!-- ЭКРАН ВВОДА ИМЕНИ И ВЫБОРА АВАТАРКИ ИГРОКА -->
 <div id="screen-player-join" class="screen">
   <header>
     <div class="top-row">
@@ -662,10 +660,14 @@
       <button class="btn sm secondary" onclick="goStart()">Выход</button>
     </div>
   </header>
-  <div class="card" style="text-align:center;margin-top:24px">
+  <div class="card" style="text-align:center;margin-top:20px">
     <h3>Как тебя зовут?</h3>
     <p style="color:var(--text-muted);font-size:13px">Имя увидят ведущий и друзья за столом</p>
     <input id="playerNameInput" placeholder="Например, Олег" autocomplete="off" style="text-align:center;font-weight:700">
+
+    <label style="text-align:left">Выбери мультяшную аватарку</label>
+    <div id="joinAvatarGrid" class="avatar-grid"></div>
+
     <button class="btn success block" onclick="registerPlayer()">🚀 Зайти в игру</button>
     <p id="joinStatus" style="color:var(--cyan);font-size:13px;min-height:20px"></p>
   </div>
@@ -675,19 +677,20 @@
 <div id="screen-player-wallet" class="screen">
   <header>
     <div class="top-row">
-      <h1>👤 <span id="walletPlayerName"></span></h1>
+      <h1><span id="walletAvatarLabel" style="margin-right:4px"></span><span id="walletPlayerName"></span></h1>
       <span style="font-size:12px;color:var(--text-muted);white-space:nowrap">
         <span id="connDot" class="status-dot"></span><span id="connText">Онлайн</span>
       </span>
     </div>
     <div class="action-btns">
       <button class="secondary" onclick="goStart()">🏠 Домой</button>
+      <button class="primary" onclick="openWalletAvatarModal()">🎭 Сменить аватарку</button>
     </div>
   </header>
 
   <div class="card bank-card" style="text-align:center">
     <h3 style="margin-top:0">👛 Мой кошелёк</h3>
-    <div id="walletBalance" class="balance-pill masked" style="font-size:34px;padding:8px 24px" onclick="toggleOwnBalance()">•••• ₽</div>
+    <div id="walletBalance" class="balance-pill masked" style="font-size:34px;padding:8px 24px" onclick="toggleOwnBalance()">👁 •••• ₽</div>
     <div class="hint">тапни по сумме, чтобы подсмотреть (скроется через 6 сек)</div>
   </div>
 
@@ -724,15 +727,26 @@
     <input id="newPlayerName" placeholder="Имя игрока">
     <label>Стартовый баланс</label>
     <input id="newPlayerBalance" type="number" value="1500">
+    <label>Мультяшная аватарка</label>
+    <div id="addPlayerAvatarGrid" class="avatar-grid"></div>
     <button class="btn success block" onclick="addPlayerManually()">Создать</button>
     <button class="btn secondary block" onclick="closeModal('modal-add-player')">Отмена</button>
   </div>
 </div>
 
-<!-- МОДАЛ: СКАНЕР -->
+<!-- МОДАЛ: СМЕНА АВАТАРКИ ИГРОКОМ -->
+<div id="modal-wallet-avatar" class="modal">
+  <div class="modal-content">
+    <h3>🎭 Выбери аватарку</h3>
+    <div id="walletAvatarGrid" class="avatar-grid"></div>
+    <button class="btn secondary block" onclick="closeModal('modal-wallet-avatar')">Закрыть</button>
+  </div>
+</div>
+
+<!-- МОДАЛ: СКАНЕР (ТОЛЬКО ДЛЯ ВХОДА ИГРОКА ПО QR) -->
 <div id="modal-scanner" class="modal">
   <div class="modal-content">
-    <h3 id="scannerTitle">Сканировать QR игрока</h3>
+    <h3 id="scannerTitle">📷 Войти по QR-коду игры</h3>
     <div id="qrReader"></div>
     <p id="scannerStatus" style="color:var(--text-muted);font-size:13px;text-align:center"></p>
     <button class="btn danger block" onclick="stopScan(); closeModal('modal-scanner')">Закрыть</button>
@@ -789,6 +803,64 @@
 </div>
 
 <script>
+/* ================= МУЛЬТЯШНЫЕ АВАТАРКИ ================= */
+const CARTOON_AVATARS = [
+  '🦊','🐻','🐸','🦁','🐼',
+  '🐙','🦄','🐯','🐨','🐷',
+  '🐵','🐧','👽','🤖','😎',
+  '🤪','🥳','🦖','🦈','🍺'
+];
+
+function randomAvatar() {
+  return CARTOON_AVATARS[Math.floor(Math.random() * CARTOON_AVATARS.length)];
+}
+
+function getPlayerAvatar(p) {
+  if (!p) return '🎲';
+  if (p.avatar) return p.avatar;
+  const name = p.name || '?';
+  return CARTOON_AVATARS[name.charCodeAt(0) % CARTOON_AVATARS.length];
+}
+
+function renderAvatarGrid(containerId, selected, onclickName) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = CARTOON_AVATARS.map(em => `
+    <button type="button" class="avatar-option ${em === selected ? 'selected' : ''}"
+            onclick="${onclickName}('${em}', this)">${em}</button>
+  `).join('');
+}
+
+function selectJoinAvatar(em, btn) {
+  selectedJoinAvatar = em;
+  document.querySelectorAll('#joinAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function selectAddPlayerAvatar(em, btn) {
+  selectedAddPlayerAvatar = em;
+  document.querySelectorAll('#addPlayerAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function selectWalletAvatar(em, btn) {
+  document.querySelectorAll('#walletAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if (playerGameState && playerGameState.players && playerGameState.players[myPlayerId]) {
+    playerGameState.players[myPlayerId].avatar = em;
+    renderPlayerWallet();
+  }
+  if (mqtt && mqtt.connected) {
+    mqtt.publish(TOPIC_PREFIX + gameCode + '/action', JSON.stringify({
+      type: 'avatar',
+      id: myPlayerId,
+      avatar: em,
+      timestamp: Date.now()
+    }));
+  }
+  setTimeout(() => closeModal('modal-wallet-avatar'), 180);
+}
+
 /* ================= ДИНАМИЧЕСКАЯ ЗАГРУЗКА БИБЛИОТЕК ================= */
 function loadScriptSequential(urls, onLoad, onError) {
   let i = 0;
@@ -1084,9 +1156,12 @@ let hostState = { players: {}, transactions: {}, bankBalance: 0 };
 let playerGameState = null;
 let joinRetryTimer = null;
 let pendingPlayerName = null;
+let pendingPlayerAvatar = null;
+
+let selectedJoinAvatar = randomAvatar();
+let selectedAddPlayerAvatar = randomAvatar();
 
 let html5QrCode = null;
-let scannerMode = 'host';
 let currentScannedPlayerId = null;
 let opType = 'bank-to-player';
 let opTargetId = null;
@@ -1190,7 +1265,17 @@ function handleMQTTMessage(topic, payload) {
       const msg = JSON.parse(payload);
       if (msg && msg.id && msg.name) {
         if (!hostState.players[msg.id]) {
-          hostState.players[msg.id] = { id: msg.id, name: msg.name, balance: 1500 };
+          hostState.players[msg.id] = {
+            id: msg.id,
+            name: msg.name,
+            balance: 1500,
+            avatar: msg.avatar || randomAvatar()
+          };
+          saveHostState();
+          publishHostState();
+          renderHostUI();
+        } else if (msg.avatar && hostState.players[msg.id].avatar !== msg.avatar) {
+          hostState.players[msg.id].avatar = msg.avatar;
           saveHostState();
           publishHostState();
           renderHostUI();
@@ -1198,8 +1283,17 @@ function handleMQTTMessage(topic, payload) {
       }
     } else if (type === 'action' && isHost) {
       const act = JSON.parse(payload);
-      if (act && act.type === 'spy') {
+      if (!act) return;
+      if (act.type === 'spy') {
         processSpyAction(act);
+      } else if (act.type === 'avatar') {
+        const pl = hostState.players[act.id];
+        if (pl && act.avatar) {
+          pl.avatar = act.avatar;
+          saveHostState();
+          publishHostState();
+          renderHostUI();
+        }
       }
     } else if (type === 'spy' && !isHost) {
       const targetId = parts[3];
@@ -1243,6 +1337,7 @@ function processSpyAction(act) {
   mqtt.publish(TOPIC_PREFIX + gameCode + '/spy/' + from.id, JSON.stringify({
     targetId: target.id,
     targetName: target.name,
+    targetAvatar: getPlayerAvatar(target),
     targetBalance: target.balance,
     cost,
     timestamp: Date.now()
@@ -1369,7 +1464,7 @@ function renderHostUI() {
   document.getElementById('hostJoinUrl').textContent = gameCode ? getJoinUrl() : '';
 
   const bankEl = document.getElementById('hostBankBalance');
-  bankEl.textContent = hostBankRevealed ? money(hostState.bankBalance || 0) + ' ₽' : '•••• ₽';
+  bankEl.textContent = hostBankRevealed ? money(hostState.bankBalance || 0) + ' ₽' : '👁 •••• ₽';
   bankEl.className = 'balance-pill' + (hostBankRevealed ? '' : ' masked') + ((hostState.bankBalance || 0) < 0 ? ' negative' : '');
 
   const players = Object.values(hostState.players || {});
@@ -1379,12 +1474,12 @@ function renderHostUI() {
   } else {
     listEl.innerHTML = players.map((p, idx) => {
       const rev = !!revealedHostPlayers[p.id];
-      const initial = (p.name || '?').trim().charAt(0).toUpperCase();
+      const av = getPlayerAvatar(p);
       const hue = (idx * 67) % 360;
       return `
       <div class="player-row" onclick="openOperationModal('${p.id}')">
         <div style="display:flex;align-items:center;gap:12px">
-          <div class="avatar" style="background:linear-gradient(135deg, hsl(${hue},75%,55%), hsl(${(hue+40)%360},75%,40%))">${escapeHtml(initial)}</div>
+          <div class="avatar" style="background:linear-gradient(135deg, hsla(${hue},75%,55%,0.25), hsla(${(hue+40)%360},75%,40%,0.25))">${av}</div>
           <div>
             <div style="font-weight:800;font-size:16px">${escapeHtml(p.name)}</div>
             <div style="font-size:11px;color:var(--text-dim)">${p.id}</div>
@@ -1448,8 +1543,8 @@ function renderHostHistory() {
   }
   const players = hostState.players || {};
   el.innerHTML = txs.map(t => {
-    const fromName = t.from === 'BANK' ? '🏦 Банк' : (players[t.from]?.name || t.from);
-    const toName = t.to === 'BANK' ? '🏦 Банк' : (players[t.to]?.name || t.to);
+    const fromName = t.from === 'BANK' ? '🏦 Банк' : ((players[t.from] ? getPlayerAvatar(players[t.from]) + ' ' : '') + (players[t.from]?.name || t.from));
+    const toName = t.to === 'BANK' ? '🏦 Банк' : ((players[t.to] ? getPlayerAvatar(players[t.to]) + ' ' : '') + (players[t.to]?.name || t.to));
     return `<div class="history-item">
       <div>${escapeHtml(fromName)} → ${escapeHtml(toName)}<br><span style="color:var(--text-dim);font-size:11px">${new Date(t.timestamp).toLocaleTimeString('ru-RU')}</span></div>
       <div style="font-weight:800">${money(t.amount)} ₽</div>
@@ -1469,6 +1564,8 @@ function openJoinQRModal() {
 function openAddPlayerModal() {
   document.getElementById('newPlayerName').value = '';
   document.getElementById('newPlayerBalance').value = 1500;
+  selectedAddPlayerAvatar = randomAvatar();
+  renderAvatarGrid('addPlayerAvatarGrid', selectedAddPlayerAvatar, 'selectAddPlayerAvatar');
   document.getElementById('modal-add-player').classList.add('active');
 }
 function addPlayerManually() {
@@ -1476,31 +1573,15 @@ function addPlayerManually() {
   const bal = parseInt(document.getElementById('newPlayerBalance').value, 10) || 0;
   if (!name) { alert('Введите имя'); return; }
   const id = uid();
-  hostState.players[id] = { id, name, balance: bal };
+  hostState.players[id] = { id, name, balance: bal, avatar: selectedAddPlayerAvatar || randomAvatar() };
   saveHostState();
   publishHostState();
   renderHostUI();
   closeModal('modal-add-player');
 }
 
-/* ================= СКАНЕР ================= */
-function openScannerModal() {
-  scannerMode = 'host';
-  document.getElementById('scannerTitle').textContent = '📷 Сканировать QR игрока';
-  document.getElementById('scannerStatus').textContent = 'Загрузка сканера...';
-  document.getElementById('modal-scanner').classList.add('active');
-  ensureScannerLib((ok) => {
-    if (!ok) {
-      document.getElementById('scannerStatus').textContent = 'Не удалось загрузить библиотеку сканера.';
-      return;
-    }
-    document.getElementById('scannerStatus').textContent = 'Наведите камеру на QR';
-    startScan();
-  });
-}
-
+/* ================= СКАНЕР (ТОЛЬКО ВХОД ИГРОКА ПО QR) ================= */
 function openPlayerJoinScanner() {
-  scannerMode = 'playerJoin';
   document.getElementById('scannerTitle').textContent = '📷 Войти по QR-коду игры';
   document.getElementById('scannerStatus').textContent = 'Загрузка сканера...';
   document.getElementById('modal-scanner').classList.add('active');
@@ -1524,11 +1605,7 @@ function startScan() {
     (decodedText) => {
       stopScan();
       closeModal('modal-scanner');
-      if (scannerMode === 'playerJoin') {
-        handlePlayerJoinQR(decodedText);
-      } else {
-        handleScannedQR(decodedText);
-      }
+      handlePlayerJoinQR(decodedText);
     },
     () => {}
   ).catch(err => {
@@ -1561,17 +1638,6 @@ function handlePlayerJoinQR(text) {
   location.href = location.pathname + '?game=' + code;
 }
 
-function handleScannedQR(text) {
-  try {
-    const obj = JSON.parse(text);
-    if (obj.g !== gameCode) { alert('Это QR из другой игры'); return; }
-    if (!hostState.players[obj.p]) { alert('Игрок не найден'); return; }
-    openOperationModal(obj.p);
-  } catch(e) {
-    alert('Это не QR игрока');
-  }
-}
-
 /* ================= ОПЕРАЦИИ ================= */
 function openOperationModal(playerId) {
   const player = hostState.players[playerId];
@@ -1581,7 +1647,7 @@ function openOperationModal(playerId) {
   opTargetId = null;
   calcValue = '';
 
-  document.getElementById('opTitle').textContent = '💸 ' + player.name;
+  document.getElementById('opTitle').textContent = `${getPlayerAvatar(player)} ${player.name}`;
   document.getElementById('opPlayerInfo').textContent = 'Баланс: ' + (revealedHostPlayers[player.id] ? money(player.balance) + ' ₽' : '•••• ₽');
   document.getElementById('calcDisplay').textContent = '0';
 
@@ -1592,7 +1658,7 @@ function openOperationModal(playerId) {
   const targetList = document.getElementById('targetList');
   targetList.innerHTML = Object.values(hostState.players)
     .filter(p => p.id !== player.id)
-    .map(p => `<button onclick="selectTarget(this,'${p.id}')">${escapeHtml(p.name)}</button>`)
+    .map(p => `<button onclick="selectTarget(this,'${p.id}')">${getPlayerAvatar(p)} ${escapeHtml(p.name)}</button>`)
     .join('');
   document.getElementById('targetWrap').style.display = 'none';
 
@@ -1674,6 +1740,8 @@ function startPlayerMode(code) {
   pendingPlayerName = null;
 
   document.getElementById('joinGameCodeLabel').textContent = code;
+  selectedJoinAvatar = randomAvatar();
+  renderAvatarGrid('joinAvatarGrid', selectedJoinAvatar, 'selectJoinAvatar');
   showScreen('screen-player-join');
   document.getElementById('joinStatus').textContent = 'Подключение к игре...';
 
@@ -1684,7 +1752,11 @@ function sendJoinMessage() {
   if (!mqtt || !mqtt.connected || !pendingPlayerName || !myPlayerId) return;
   mqtt.publish(
     TOPIC_PREFIX + gameCode + '/join',
-    JSON.stringify({ id: myPlayerId, name: pendingPlayerName }),
+    JSON.stringify({
+      id: myPlayerId,
+      name: pendingPlayerName,
+      avatar: pendingPlayerAvatar || selectedJoinAvatar || randomAvatar()
+    }),
     false
   );
 }
@@ -1693,6 +1765,7 @@ function registerPlayer() {
   const name = document.getElementById('playerNameInput').value.trim();
   if (!name) { alert('Введите имя'); return; }
   pendingPlayerName = name;
+  pendingPlayerAvatar = selectedJoinAvatar || randomAvatar();
 
   if (playerGameState && playerGameState.players) {
     const existing = Object.values(playerGameState.players).find(p => p.name.toLowerCase() === name.toLowerCase());
@@ -1706,7 +1779,7 @@ function registerPlayer() {
     localStorage.setItem('mb_player_' + gameCode, myPlayerId);
   }
 
-  document.getElementById('joinStatus').textContent = 'Отправляем имя ведущему...';
+  document.getElementById('joinStatus').textContent = 'Отправляем данные ведущему...';
   sendJoinMessage();
   startJoinRetry();
 }
@@ -1752,11 +1825,20 @@ function toggleOwnBalance() {
   renderPlayerWallet();
 }
 
+function openWalletAvatarModal() {
+  if (!playerGameState || !myPlayerId) return;
+  const p = playerGameState.players?.[myPlayerId];
+  const cur = getPlayerAvatar(p);
+  renderAvatarGrid('walletAvatarGrid', cur, 'selectWalletAvatar');
+  document.getElementById('modal-wallet-avatar').classList.add('active');
+}
+
 function renderPlayerWallet() {
   if (!playerGameState || !myPlayerId) return;
   const p = playerGameState.players?.[myPlayerId];
   if (!p) return;
 
+  document.getElementById('walletAvatarLabel').textContent = getPlayerAvatar(p);
   document.getElementById('walletPlayerName').textContent = p.name;
   const balEl = document.getElementById('walletBalance');
   balEl.textContent = ownBalanceRevealed ? money(p.balance) + ' ₽' : '👁 •••• ₽';
@@ -1777,9 +1859,10 @@ function renderSpyTargets(me) {
   el.innerHTML = others.map(o => {
     const info = spiedInfo[o.id];
     const active = info && info.expiresAt > now;
+    const av = getPlayerAvatar(o);
     const label = active
-      ? `🕵️ ${escapeHtml(o.name)}: ${money(info.balance)} ₽`
-      : `🔍 ${escapeHtml(o.name)} (узнать)`;
+      ? `🕵️ ${av} ${escapeHtml(o.name)}: ${money(info.balance)} ₽`
+      : `🔍 ${av} ${escapeHtml(o.name)} (узнать)`;
     return `<button class="spy-btn ${active ? 'revealed' : ''}" onclick="requestSpy('${o.id}')">${label}</button>`;
   }).join('');
 }
@@ -1831,7 +1914,7 @@ function handleSpyResult(res) {
     }
   }, 30000);
 
-  document.getElementById('spyResultText').textContent = `${res.targetName}: ${money(res.targetBalance)} ₽`;
+  document.getElementById('spyResultText').textContent = `${res.targetAvatar || '🕵️'} ${res.targetName}: ${money(res.targetBalance)} ₽`;
   document.getElementById('spyResultSub').textContent = `Списано ${money(res.cost)} ₽ в банк. Баланс виден 30 секунд.`;
   document.getElementById('modal-spy-result').classList.add('active');
 
@@ -1854,7 +1937,7 @@ function renderPlayerHistory(me) {
     histEl.innerHTML = txs.map(t => {
       const isOut = t.from === myPlayerId;
       const otherId = isOut ? t.to : t.from;
-      const otherName = otherId === 'BANK' ? '🏦 Банк' : (players[otherId]?.name || otherId);
+      const otherName = otherId === 'BANK' ? '🏦 Банк' : ((players[otherId] ? getPlayerAvatar(players[otherId]) + ' ' : '') + (players[otherId]?.name || otherId));
       return `<div class="history-item">
         <div>${isOut ? '→' : '←'} ${escapeHtml(otherName)}<br><span style="color:var(--text-dim);font-size:11px">${new Date(t.timestamp).toLocaleTimeString('ru-RU')}</span></div>
         <div class="${isOut ? 'amount-minus' : 'amount-plus'}">${isOut ? '-' : '+'}${money(t.amount)} ₽</div>

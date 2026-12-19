@@ -196,17 +196,108 @@
   .player-row:last-child { border-bottom: none; }
 
   .avatar {
-    width: 46px;
-    height: 46px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
+    font-size: 26px;
     line-height: 1;
-    border: 2px solid rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     flex-shrink: 0;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(251, 113, 133, 0.25));
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ===== ПОЛУЭКРАННЫЙ АВАТАР ===== */
+  .hero-avatar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 10px 12px 4px;
+  }
+  .hero-avatar-frame {
+    width: min(46vh, 84vw);
+    height: min(46vh, 84vw);
+    max-width: 420px;
+    max-height: 420px;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    border: 4px solid rgba(251, 191, 36, 0.8);
+    box-shadow:
+      0 0 0 6px rgba(139, 92, 246, 0.25),
+      0 14px 44px rgba(0, 0, 0, 0.55),
+      0 0 38px rgba(251, 191, 36, 0.25);
+    background: linear-gradient(135deg, #2a1f4d, #19132d);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .hero-avatar-frame:active { transform: scale(0.97); }
+  .hero-avatar-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-avatar-frame .emoji-big {
+    font-size: min(26vh, 46vw);
+    line-height: 1;
+    user-select: none;
+  }
+  .hero-avatar-frame.preview-join {
+    width: min(36vh, 72vw);
+    height: min(36vh, 72vw);
+  }
+
+  .avatar-gen-badge {
+    position: absolute;
+    bottom: 10px;
+    background: rgba(17, 9, 29, 0.82);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+
+  .style-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin: 10px 0 6px;
+  }
+  .style-chip {
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(15, 9, 26, 0.65);
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .style-chip.active {
+    background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
   }
 
   .balance-pill {
@@ -222,7 +313,6 @@
     will-change: transform;
   }
   .balance-pill.negative { color: var(--coral); background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.35); }
-  .balance-pill.masked { color: var(--text-muted); background: rgba(255, 255, 255, 0.06); border: 1px dashed rgba(255, 255, 255, 0.2); }
 
   @keyframes balPop {
     0% { transform: scale(1); }
@@ -379,6 +469,30 @@
   }
   .modal-content h3 { margin: 0 0 8px 0; font-size: 19px; font-weight: 800; }
 
+  .op-player-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .op-avatar-big {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 3px solid rgba(251, 191, 36, 0.75);
+    background: linear-gradient(135deg, #2a1f4d, #19132d);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+  }
+  .op-avatar-big img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
   .op-types { display: flex; gap: 8px; margin: 12px 0; }
   .op-types button {
     flex: 1;
@@ -411,7 +525,6 @@
   }
   .target-list button.active { background: linear-gradient(135deg, var(--emerald), var(--emerald-dark)); border-color: transparent; color: #fff; }
 
-  /* Быстрые чипсы сумм */
   .quick-chips {
     display: flex;
     flex-wrap: wrap;
@@ -554,7 +667,7 @@
     letter-spacing: 1px;
   }
 
-  /* ===== ВСПЫШКА ЭКРАНА (GPU-композитинг, без тяжёлых теней) ===== */
+  /* ===== ВСПЫШКА ЭКРАНА ===== */
   #screenFlash {
     position: fixed;
     inset: 0;
@@ -608,14 +721,8 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
-  .toast.error {
-    border-color: rgba(255, 107, 145, 0.7);
-    background: rgba(80, 20, 40, 0.96);
-  }
-  .toast.success {
-    border-color: rgba(69, 240, 189, 0.6);
-    background: rgba(20, 60, 50, 0.96);
-  }
+  .toast.error { border-color: rgba(255, 107, 145, 0.7); background: rgba(80, 20, 40, 0.96); }
+  .toast.success { border-color: rgba(69, 240, 189, 0.6); background: rgba(20, 60, 50, 0.96); }
   .toast.fadeout { animation: toastOut 0.25s ease-in forwards; }
   @keyframes toastIn {
     from { opacity: 0; transform: translateY(-20px) scale(0.95); }
@@ -686,8 +793,8 @@
       <button id="bankModeSumBtn" class="bank-mode-btn" onclick="setBankMode(false)">💵 Сумма</button>
       <button id="bankModeInfBtn" class="bank-mode-btn" onclick="setBankMode(true)">♾️ Бесконечность</button>
     </div>
-    <div id="hostBankBalance" class="balance-pill masked" style="font-size:28px;padding:8px 22px;margin-top:4px" onclick="toggleHostBank()">👁 •••• ₽</div>
-    <div class="hint" style="margin-bottom:8px">тапни по сумме, чтобы подсмотреть</div>
+    <div id="hostBankBalance" class="balance-pill" style="font-size:28px;padding:8px 22px;margin-top:4px">100 000 ₽</div>
+    <div class="hint" style="margin-bottom:8px">сумма всегда видна</div>
     <button id="bankEditBtn" class="btn sm secondary" onclick="openBankSettingsModal()">✏️ Изменить сумму</button>
   </div>
 
@@ -701,7 +808,7 @@
 
   <div class="card">
     <h3 style="margin-top:0">🎭 Игроки</h3>
-    <div class="hint" style="margin-bottom:8px">Тап по игроку — операция, тап по сумме — подсмотреть баланс</div>
+    <div class="hint" style="margin-bottom:8px">Тап по игроку — провести операцию</div>
     <div id="hostPlayersList"></div>
   </div>
 
@@ -714,7 +821,7 @@
   </div>
 </div>
 
-<!-- ЭКРАН ВВОДА ИМЕНИ И АВАТАРКИ -->
+<!-- ЭКРАН ВВОДА ИМЕНИ И ИИ-АВАТАРА -->
 <div id="screen-player-join" class="screen">
   <header>
     <div class="top-row">
@@ -722,12 +829,30 @@
       <button class="btn sm secondary" onclick="goStart()">Выход</button>
     </div>
   </header>
-  <div class="card" style="text-align:center;margin-top:20px">
-    <h3>Как тебя зовут?</h3>
-    <p style="color:var(--text-muted);font-size:13px">Имя увидят ведущий и друзья за столом</p>
+
+  <div class="card" style="text-align:center;margin-top:10px">
+    <h3 style="margin-top:0">Твой ИИ-аватар</h3>
+    <div class="hero-avatar-section">
+      <div id="joinAvatarFrame" class="hero-avatar-frame preview-join" onclick="triggerJoinPhoto()">
+        <div id="joinAvatarPreviewContent" class="emoji-big">🦊</div>
+      </div>
+    </div>
+
+    <input type="file" id="joinPhotoInput" accept="image/*" capture="user" style="display:none" onchange="handleJoinPhotoSelected(event)">
+    <button class="btn block" onclick="triggerJoinPhoto()">📸 Загрузить фото / Селфи → ИИ-аватар</button>
+
+    <div class="style-chips" id="joinStyleChips">
+      <button class="style-chip active" data-style="neon" onclick="setJoinStyle('neon', this)">✨ Неон</button>
+      <button class="style-chip" data-style="comic" onclick="setJoinStyle('comic', this)">💥 Комикс</button>
+      <button class="style-chip" data-style="acid" onclick="setJoinStyle('acid', this)">🧪 Кислота</button>
+      <button class="style-chip" data-style="boss" onclick="setJoinStyle('boss', this)">👑 Босс</button>
+    </div>
+    <div class="hint" id="joinAvatarHint">Нажми на круг, чтобы выбрать фото или сделать селфи</div>
+
+    <label style="text-align:left">Как тебя зовут?</label>
     <input id="playerNameInput" placeholder="Например, Олег" autocomplete="off" style="text-align:center;font-weight:700">
 
-    <label style="text-align:left">Выбери мультяшную аватарку</label>
+    <div class="divider-label">Или выбери эмодзи</div>
     <div id="joinAvatarGrid" class="avatar-grid"></div>
 
     <button class="btn success block" onclick="registerPlayer()">🚀 Зайти в игру</button>
@@ -739,7 +864,7 @@
 <div id="screen-player-wallet" class="screen">
   <header>
     <div class="top-row">
-      <h1><span id="walletAvatarLabel" style="margin-right:4px"></span><span id="walletPlayerName"></span></h1>
+      <h1><span id="walletPlayerName"></span></h1>
       <span style="font-size:12px;color:var(--text-muted);white-space:nowrap">
         <span id="connDot" class="status-dot"></span><span id="connText">Онлайн</span>
       </span>
@@ -747,14 +872,20 @@
     <div class="action-btns">
       <button class="secondary" onclick="goStart()">🏠 Домой</button>
       <button class="primary" onclick="openSpyModal()">🕵️ Шпион</button>
-      <button class="primary" onclick="openWalletAvatarModal()">🎭 Аватарка</button>
+      <button class="primary" onclick="openWalletAvatarModal()">🎭 Аватар</button>
     </div>
   </header>
 
+  <!-- ПОЛУЭКРАННЫЙ АВАТАР -->
+  <div class="hero-avatar-section">
+    <div id="walletHeroFrame" class="hero-avatar-frame" onclick="openWalletAvatarModal()">
+      <div id="walletHeroContent" class="emoji-big">🦊</div>
+    </div>
+  </div>
+
   <div class="card bank-card" style="text-align:center">
     <h3 style="margin-top:0">👛 Мой кошелёк</h3>
-    <div id="walletBalance" class="balance-pill masked" style="font-size:34px;padding:8px 24px" onclick="toggleOwnBalance()">👁 •••• ₽</div>
-    <div class="hint">тапни по сумме, чтобы подсмотреть (скроется через 6 сек)</div>
+    <div id="walletBalance" class="balance-pill" style="font-size:34px;padding:8px 24px">1 500 ₽</div>
   </div>
 
   <div class="card">
@@ -813,18 +944,39 @@
     <input id="newPlayerName" placeholder="Имя игрока">
     <label>Стартовый баланс</label>
     <input id="newPlayerBalance" type="number" value="1500">
-    <label>Мультяшная аватарка</label>
+    <label>Аватарка (эмодзи)</label>
     <div id="addPlayerAvatarGrid" class="avatar-grid"></div>
     <button class="btn success block" onclick="addPlayerManually()">Создать</button>
     <button class="btn secondary block" onclick="closeModal('modal-add-player')">Отмена</button>
   </div>
 </div>
 
-<!-- МОДАЛ: СМЕНА АВАТАРКИ ИГРОКОМ -->
+<!-- МОДАЛ: СМЕНА АВАТАРА ИГРОКОМ -->
 <div id="modal-wallet-avatar" class="modal">
-  <div class="modal-content">
-    <h3>🎭 Выбери аватарку</h3>
+  <div class="modal-content" style="text-align:center">
+    <h3>🎭 Твой ИИ-аватар</h3>
+
+    <div class="hero-avatar-section">
+      <div class="hero-avatar-frame preview-join" onclick="triggerWalletPhoto()">
+        <div id="walletModalAvatarPreview" class="emoji-big">🦊</div>
+      </div>
+    </div>
+
+    <input type="file" id="walletPhotoInput" accept="image/*" capture="user" style="display:none" onchange="handleWalletPhotoSelected(event)">
+    <button class="btn block" onclick="triggerWalletPhoto()">📸 Новое фото / Селфи → ИИ-аватар</button>
+
+    <div class="style-chips" id="walletStyleChips">
+      <button class="style-chip active" data-style="neon" onclick="setWalletStyle('neon', this)">✨ Неон</button>
+      <button class="style-chip" data-style="comic" onclick="setWalletStyle('comic', this)">💥 Комикс</button>
+      <button class="style-chip" data-style="acid" onclick="setWalletStyle('acid', this)">🧪 Кислота</button>
+      <button class="style-chip" data-style="boss" onclick="setWalletStyle('boss', this)">👑 Босс</button>
+    </div>
+
+    <button class="btn success block" onclick="applyWalletAvatar()">✅ Применить аватар</button>
+
+    <div class="divider-label">Или выбери эмодзи</div>
     <div id="walletAvatarGrid" class="avatar-grid"></div>
+
     <button class="btn secondary block" onclick="closeModal('modal-wallet-avatar')">Закрыть</button>
   </div>
 </div>
@@ -852,8 +1004,13 @@
 <!-- МОДАЛ: ОПЕРАЦИЯ -->
 <div id="modal-operation" class="modal">
   <div class="modal-content">
-    <h3 id="opTitle">Операция</h3>
-    <p id="opPlayerInfo" style="color:var(--text-muted);margin:2px 0 8px 0;font-size:14px"></p>
+    <div class="op-player-head">
+      <div id="opAvatarWrap" class="op-avatar-big">🦊</div>
+      <div>
+        <h3 id="opTitle" style="margin:0">Операция</h3>
+        <p id="opPlayerInfo" style="color:var(--text-muted);margin:4px 0 0 0;font-size:14px"></p>
+      </div>
+    </div>
 
     <div class="op-types">
       <button data-type="bank-to-player" onclick="selectOpType(this,'bank-to-player')">🏦→👤<br>Выдать</button>
@@ -975,7 +1132,7 @@ function triggerScreenFlash(type) {
   }, 780);
 }
 
-/* ================= МУЛЬТЯШНЫЕ АВАТАРКИ ================= */
+/* ================= АВАТАРЫ И ИИ-ФИЛЬТР ИЗ ФОТО ================= */
 const CARTOON_AVATARS = [
   '🦊','🐻','🐸','🦁','🐼',
   '🐙','🦄','🐯','🐨','🐷',
@@ -989,9 +1146,293 @@ function randomAvatar() {
 
 function getPlayerAvatar(p) {
   if (!p) return '🎲';
+  if (p.avatarImg) return p.avatarImg;
   if (p.avatar) return p.avatar;
   const name = p.name || '?';
   return CARTOON_AVATARS[name.charCodeAt(0) % CARTOON_AVATARS.length];
+}
+
+function getPlayerAvatarHTML(p) {
+  if (p && p.avatarImg) {
+    return `<img src="${p.avatarImg}" alt="">`;
+  }
+  return getPlayerAvatar(p);
+}
+
+function setAvatarContent(el, p) {
+  if (!el) return;
+  if (p && p.avatarImg) {
+    el.innerHTML = `<img src="${p.avatarImg}" alt="">`;
+    el.classList.remove('emoji-big');
+  } else {
+    el.textContent = getPlayerAvatar(p);
+    el.classList.add('emoji-big');
+  }
+}
+
+// Генерация "ИИ-стиля" из фото через Canvas
+function generateCartoonAvatar(img, style = 'neon', size = 170) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  const minSide = Math.min(img.width, img.height);
+  const sx = (img.width - minSide) / 2;
+  const sy = (img.height - minSide) / 2;
+  ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+  const imgData = ctx.getImageData(0, 0, size, size);
+  const d = imgData.data;
+  const w = size, h = size;
+
+  const gray = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    gray[i] = 0.299 * d[i*4] + 0.587 * d[i*4+1] + 0.114 * d[i*4+2];
+  }
+
+  const levels = style === 'comic' ? 5 : style === 'acid' ? 7 : 6;
+  const step = 255 / (levels - 1);
+  const satBoost = style === 'acid' ? 1.95 : style === 'boss' ? 1.15 : 1.55;
+  const contrast = style === 'comic' ? 1.35 : style === 'boss' ? 1.45 : 1.2;
+
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const idx = y * w + x;
+      const p = idx * 4;
+      let r = d[p], g = d[p+1], b = d[p+2];
+
+      r = (r - 128) * contrast + 128;
+      g = (g - 128) * contrast + 128;
+      b = (b - 128) * contrast + 128;
+
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = luma + (r - luma) * satBoost;
+      g = luma + (g - luma) * satBoost;
+      b = luma + (b - luma) * satBoost;
+
+      if (style === 'acid') {
+        const nr = b * 0.85 + r * 0.35;
+        const nb = r * 0.85 + b * 0.25;
+        r = nr; b = nb;
+      } else if (style === 'boss') {
+        r = r * 1.15 + 18;
+        g = g * 0.96 + 8;
+        b = b * 0.62;
+      }
+
+      r = Math.min(255, Math.max(0, Math.round(r / step) * step));
+      g = Math.min(255, Math.max(0, Math.round(g / step) * step));
+      b = Math.min(255, Math.max(0, Math.round(b / step) * step));
+
+      const tl = gray[(y-1)*w + (x-1)], tc = gray[(y-1)*w + x], tr = gray[(y-1)*w + (x+1)];
+      const ml = gray[y*w + (x-1)], mr = gray[y*w + (x+1)];
+      const bl = gray[(y+1)*w + (x-1)], bc = gray[(y+1)*w + x], br = gray[(y+1)*w + (x+1)];
+      const gx = -tl - 2*ml - bl + tr + 2*mr + br;
+      const gy = -tl - 2*tc - tr + bl + 2*bc + br;
+      const edge = Math.sqrt(gx*gx + gy*gy);
+
+      if (edge > 95) {
+        const inten = Math.min(1, (edge - 95) / 170);
+        if (style === 'neon') {
+          r = r * (1 - inten * 0.7) + 80 * inten;
+          g = g * (1 - inten * 0.7) + 250 * inten;
+          b = b * (1 - inten * 0.7) + 255 * inten;
+        } else if (style === 'acid') {
+          r = r * (1 - inten * 0.7) + 255 * inten;
+          g = g * (1 - inten * 0.7) + 60 * inten;
+          b = b * (1 - inten * 0.7) + 220 * inten;
+        } else if (style === 'boss') {
+          r = r * (1 - inten * 0.8) + 255 * inten;
+          g = g * (1 - inten * 0.8) + 200 * inten;
+          b = b * (1 - inten * 0.8) + 60 * inten;
+        } else {
+          r *= (1 - inten * 0.85);
+          g *= (1 - inten * 0.85);
+          b *= (1 - inten * 0.85);
+        }
+      }
+
+      d[p] = Math.min(255, Math.max(0, r));
+      d[p+1] = Math.min(255, Math.max(0, g));
+      d[p+2] = Math.min(255, Math.max(0, b));
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  const grad = ctx.createRadialGradient(w/2, h/2, w*0.25, w/2, h/2, w*0.72);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(10,4,25,0.45)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  return canvas.toDataURL('image/jpeg', 0.66);
+}
+
+// Состояние фото/стилей для Join и Wallet
+let joinSourceImg = null;
+let joinStyle = 'neon';
+let pendingJoinAvatarImg = null;
+let selectedJoinAvatar = randomAvatar();
+
+let walletSourceImg = null;
+let walletStyle = 'neon';
+let pendingWalletAvatarImg = null;
+let pendingWalletEmoji = null;
+
+function loadImageFromFile(file, cb) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => cb(img);
+    img.onerror = () => showToast('Не удалось прочитать фото', 'error');
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function triggerJoinPhoto() {
+  vibrate(15);
+  document.getElementById('joinPhotoInput').click();
+}
+function triggerWalletPhoto() {
+  vibrate(15);
+  document.getElementById('walletPhotoInput').click();
+}
+
+function handleJoinPhotoSelected(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  showToast('✨ ИИ генерирует аватар...');
+  loadImageFromFile(file, (img) => {
+    joinSourceImg = img;
+    pendingJoinAvatarImg = generateCartoonAvatar(img, joinStyle, 170);
+    renderJoinPreview();
+    showToast('✨ ИИ-аватар готов!', 'success');
+  });
+}
+
+function setJoinStyle(style, btn) {
+  vibrate(15);
+  joinStyle = style;
+  document.querySelectorAll('#joinStyleChips .style-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (joinSourceImg) {
+    pendingJoinAvatarImg = generateCartoonAvatar(joinSourceImg, joinStyle, 170);
+    renderJoinPreview();
+  }
+}
+
+function renderJoinPreview() {
+  const el = document.getElementById('joinAvatarPreviewContent');
+  if (!el) return;
+  if (pendingJoinAvatarImg) {
+    el.innerHTML = `<img src="${pendingJoinAvatarImg}" alt="">`;
+    el.classList.remove('emoji-big');
+    document.getElementById('joinAvatarHint').textContent = 'Стиль можно поменять кнопками ниже';
+  } else {
+    el.textContent = selectedJoinAvatar;
+    el.classList.add('emoji-big');
+  }
+}
+
+function handleWalletPhotoSelected(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  showToast('✨ ИИ генерирует аватар...');
+  loadImageFromFile(file, (img) => {
+    walletSourceImg = img;
+    pendingWalletAvatarImg = generateCartoonAvatar(img, walletStyle, 170);
+    renderWalletModalPreview();
+    showToast('✨ ИИ-аватар готов!', 'success');
+  });
+}
+
+function setWalletStyle(style, btn) {
+  vibrate(15);
+  walletStyle = style;
+  document.querySelectorAll('#walletStyleChips .style-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (walletSourceImg) {
+    pendingWalletAvatarImg = generateCartoonAvatar(walletSourceImg, walletStyle, 170);
+    renderWalletModalPreview();
+  }
+}
+
+function renderWalletModalPreview() {
+  const el = document.getElementById('walletModalAvatarPreview');
+  if (!el) return;
+  if (pendingWalletAvatarImg) {
+    el.innerHTML = `<img src="${pendingWalletAvatarImg}" alt="">`;
+    el.classList.remove('emoji-big');
+  } else if (pendingWalletEmoji) {
+    el.textContent = pendingWalletEmoji;
+    el.classList.add('emoji-big');
+  } else if (playerGameState && myPlayerId) {
+    const p = playerGameState.players?.[myPlayerId];
+    if (p && p.avatarImg) {
+      el.innerHTML = `<img src="${p.avatarImg}" alt="">`;
+      el.classList.remove('emoji-big');
+    } else {
+      el.textContent = getPlayerAvatar(p);
+      el.classList.add('emoji-big');
+    }
+  }
+}
+
+function selectJoinAvatar(em, btn) {
+  vibrate(15);
+  selectedJoinAvatar = em;
+  pendingJoinAvatarImg = null;
+  joinSourceImg = null;
+  document.querySelectorAll('#joinAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
+  if (btn) btn.classList.add('selected');
+  renderJoinPreview();
+}
+
+function selectAddPlayerAvatar(em, btn) {
+  vibrate(15);
+  selectedAddPlayerAvatar = em;
+  document.querySelectorAll('#addPlayerAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
+  if (btn) btn.classList.add('selected');
+}
+
+function selectWalletAvatar(em, btn) {
+  vibrate(15);
+  pendingWalletEmoji = em;
+  pendingWalletAvatarImg = null;
+  walletSourceImg = null;
+  document.querySelectorAll('#walletAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
+  if (btn) btn.classList.add('selected');
+  renderWalletModalPreview();
+}
+
+function applyWalletAvatar() {
+  vibrate(25);
+  if (!playerGameState || !myPlayerId) return;
+  const p = playerGameState.players[myPlayerId];
+  if (!p) return;
+
+  if (pendingWalletAvatarImg) {
+    p.avatarImg = pendingWalletAvatarImg;
+  } else if (pendingWalletEmoji) {
+    p.avatarImg = null;
+    p.avatar = pendingWalletEmoji;
+  }
+
+  if (mqtt && mqtt.connected) {
+    mqtt.publish(TOPIC_PREFIX + gameCode + '/action', JSON.stringify({
+      type: 'avatar',
+      id: myPlayerId,
+      avatar: p.avatar || randomAvatar(),
+      avatarImg: p.avatarImg || null,
+      timestamp: Date.now()
+    }));
+  }
+
+  renderPlayerWallet();
+  closeModal('modal-wallet-avatar');
+  showToast('✅ Аватар обновлён', 'success');
 }
 
 function renderAvatarGrid(containerId, selected, onclickName) {
@@ -1001,39 +1442,6 @@ function renderAvatarGrid(containerId, selected, onclickName) {
     <button type="button" class="avatar-option ${em === selected ? 'selected' : ''}"
             onclick="${onclickName}('${em}', this)">${em}</button>
   `).join('');
-}
-
-function selectJoinAvatar(em, btn) {
-  vibrate(15);
-  selectedJoinAvatar = em;
-  document.querySelectorAll('#joinAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-}
-
-function selectAddPlayerAvatar(em, btn) {
-  vibrate(15);
-  selectedAddPlayerAvatar = em;
-  document.querySelectorAll('#addPlayerAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-}
-
-function selectWalletAvatar(em, btn) {
-  vibrate(15);
-  document.querySelectorAll('#walletAvatarGrid .avatar-option').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-  if (playerGameState && playerGameState.players && playerGameState.players[myPlayerId]) {
-    playerGameState.players[myPlayerId].avatar = em;
-    renderPlayerWallet();
-  }
-  if (mqtt && mqtt.connected) {
-    mqtt.publish(TOPIC_PREFIX + gameCode + '/action', JSON.stringify({
-      type: 'avatar',
-      id: myPlayerId,
-      avatar: em,
-      timestamp: Date.now()
-    }));
-  }
-  setTimeout(() => closeModal('modal-wallet-avatar'), 180);
 }
 
 /* ================= ДИНАМИЧЕСКАЯ ЗАГРУЗКА БИБЛИОТЕК ================= */
@@ -1255,7 +1663,6 @@ let joinRetryTimer = null;
 let pendingPlayerName = null;
 let pendingPlayerAvatar = null;
 
-let selectedJoinAvatar = randomAvatar();
 let selectedAddPlayerAvatar = randomAvatar();
 
 let html5QrCode = null;
@@ -1264,13 +1671,6 @@ let opType = 'bank-to-player';
 let opTargetId = null;
 let calcValue = '';
 
-let revealedHostPlayers = {};
-let hostPlayerHideTimers = {};
-let hostBankRevealed = false;
-let hostBankHideTimer = null;
-let ownBalanceRevealed = false;
-let ownBalanceHideTimer = null;
-
 let spiedInfo = {};
 let spiedExpiryTimers = {};
 
@@ -1278,9 +1678,6 @@ let lastUndo = null;
 let undoInterval = null;
 
 let lastWalletBalance = null;
-let lastWalletRenderSignature = '';
-
-// Настройки банка в модалке
 let modalBankMode = false;
 
 function makeCode() {
@@ -1371,12 +1768,19 @@ function handleMQTTMessage(topic, payload) {
         if (!hostState.players[msg.id]) {
           hostState.players[msg.id] = {
             id: msg.id, name: msg.name, balance: 1500,
-            avatar: msg.avatar || randomAvatar()
+            avatar: msg.avatar || randomAvatar(),
+            avatarImg: msg.avatarImg || null
           };
           saveHostState(); publishHostState(); renderHostUI();
-        } else if (msg.avatar && hostState.players[msg.id].avatar !== msg.avatar) {
-          hostState.players[msg.id].avatar = msg.avatar;
-          saveHostState(); publishHostState(); renderHostUI();
+        } else {
+          let changed = false;
+          if (msg.avatar && hostState.players[msg.id].avatar !== msg.avatar) {
+            hostState.players[msg.id].avatar = msg.avatar; changed = true;
+          }
+          if (msg.avatarImg && hostState.players[msg.id].avatarImg !== msg.avatarImg) {
+            hostState.players[msg.id].avatarImg = msg.avatarImg; changed = true;
+          }
+          if (changed) { saveHostState(); publishHostState(); renderHostUI(); }
         }
       }
     } else if (type === 'action' && isHost) {
@@ -1385,8 +1789,10 @@ function handleMQTTMessage(topic, payload) {
       if (act.type === 'spy') processSpyAction(act);
       else if (act.type === 'avatar') {
         const pl = hostState.players[act.id];
-        if (pl && act.avatar) {
-          pl.avatar = act.avatar; saveHostState(); publishHostState(); renderHostUI();
+        if (pl) {
+          if (act.avatar) pl.avatar = act.avatar;
+          pl.avatarImg = act.avatarImg || null;
+          saveHostState(); publishHostState(); renderHostUI();
         }
       }
     } else if (type === 'spy' && !isHost) {
@@ -1655,7 +2061,6 @@ function renderHostUI() {
   document.getElementById('hostCodeBig').textContent = gameCode || '';
   document.getElementById('hostJoinUrl').textContent = gameCode ? getJoinUrl() : '';
 
-  // Режим банка
   const isInf = !!hostState.bankInfinite;
   document.getElementById('bankModeSumBtn').classList.toggle('active', !isInf);
   document.getElementById('bankModeInfBtn').classList.toggle('active', isInf);
@@ -1663,11 +2068,11 @@ function renderHostUI() {
 
   const bankEl = document.getElementById('hostBankBalance');
   if (isInf) {
-    bankEl.textContent = hostBankRevealed ? '♾️ Бесконечность' : '👁 ••••';
-    bankEl.className = 'balance-pill' + (hostBankRevealed ? '' : ' masked');
+    bankEl.textContent = '♾️ Бесконечность';
+    bankEl.className = 'balance-pill';
   } else {
-    bankEl.textContent = hostBankRevealed ? money(hostState.bankBalance || 0) + ' ₽' : '👁 •••• ₽';
-    bankEl.className = 'balance-pill' + (hostBankRevealed ? '' : ' masked') + ((hostState.bankBalance || 0) < 0 ? ' negative' : '');
+    bankEl.textContent = money(hostState.bankBalance || 0) + ' ₽';
+    bankEl.className = 'balance-pill' + ((hostState.bankBalance || 0) < 0 ? ' negative' : '');
   }
 
   const players = Object.values(hostState.players || {});
@@ -1677,8 +2082,6 @@ function renderHostUI() {
   } else {
     const maxBal = Math.max(...players.map(p => p.balance || 0));
     listEl.innerHTML = players.map((p, idx) => {
-      const rev = !!revealedHostPlayers[p.id];
-      const av = getPlayerAvatar(p);
       const hue = (idx * 67) % 360;
       const isLeader = p.balance === maxBal && p.balance > 0 && players.length > 1;
       const isBankrupt = p.balance <= 0;
@@ -1687,17 +2090,15 @@ function renderHostUI() {
       return `
       <div class="player-row" onclick="openOperationModal('${p.id}')">
         <div style="display:flex;align-items:center;gap:12px">
-          <div class="avatar" style="background:linear-gradient(135deg, hsla(${hue},75%,55%,0.25), hsla(${(hue+40)%360},75%,40%,0.25))">${av}</div>
+          <div class="avatar" style="background:linear-gradient(135deg, hsla(${hue},75%,55%,0.25), hsla(${(hue+40)%360},75%,40%,0.25))">${getPlayerAvatarHTML(p)}</div>
           <div>
             <div style="font-weight:800;font-size:16px">${crown}${escapeHtml(p.name)}</div>
             <div style="font-size:11px;color:var(--text-dim)">${p.id}</div>
           </div>
         </div>
         <div style="text-align:right">
-          <div class="balance-pill ${rev ? '' : 'masked'} ${p.balance < 0 ? 'negative' : ''}"
-               id="hbal-${p.id}"
-               onclick="toggleHostPlayerBalance(event, '${p.id}')">
-            ${rev ? money(p.balance) + ' ₽' : '👁 •••• ₽'}
+          <div class="balance-pill ${p.balance < 0 ? 'negative' : ''}" id="hbal-${p.id}">
+            ${money(p.balance)} ₽
           </div>
           ${bankruptBadge}
           <div style="font-size:11px;color:var(--cyan);margin-top:4px">тап для операции</div>
@@ -1709,43 +2110,6 @@ function renderHostUI() {
   updateUndoButton();
 }
 
-function toggleHostPlayerBalance(ev, playerId) {
-  ev.stopPropagation();
-  vibrate(15);
-  const p = hostState.players[playerId];
-  if (!p) return;
-  if (revealedHostPlayers[playerId]) {
-    revealedHostPlayers[playerId] = false;
-    if (hostPlayerHideTimers[playerId]) { clearTimeout(hostPlayerHideTimers[playerId]); delete hostPlayerHideTimers[playerId]; }
-  } else {
-    revealedHostPlayers[playerId] = true;
-    if (hostPlayerHideTimers[playerId]) clearTimeout(hostPlayerHideTimers[playerId]);
-    hostPlayerHideTimers[playerId] = setTimeout(() => {
-      revealedHostPlayers[playerId] = false;
-      delete hostPlayerHideTimers[playerId];
-      renderHostUI();
-    }, 6000);
-  }
-  renderHostUI();
-}
-
-function toggleHostBank() {
-  vibrate(15);
-  if (hostBankRevealed) {
-    hostBankRevealed = false;
-    if (hostBankHideTimer) { clearTimeout(hostBankHideTimer); hostBankHideTimer = null; }
-  } else {
-    hostBankRevealed = true;
-    if (hostBankHideTimer) clearTimeout(hostBankHideTimer);
-    hostBankHideTimer = setTimeout(() => {
-      hostBankRevealed = false;
-      hostBankHideTimer = null;
-      renderHostUI();
-    }, 6000);
-  }
-  renderHostUI();
-}
-
 function renderHostHistory() {
   const el = document.getElementById('hostHistoryList');
   const txs = Object.values(hostState.transactions || {}).sort((a,b) => b.timestamp - a.timestamp).slice(0, 30);
@@ -1755,8 +2119,8 @@ function renderHostHistory() {
   }
   const players = hostState.players || {};
   el.innerHTML = txs.map(t => {
-    const fromName = t.from === 'BANK' ? '🏦 Банк' : ((players[t.from] ? getPlayerAvatar(players[t.from]) + ' ' : '') + (players[t.from]?.name || t.from));
-    const toName = t.to === 'BANK' ? '🏦 Банк' : ((players[t.to] ? getPlayerAvatar(players[t.to]) + ' ' : '') + (players[t.to]?.name || t.to));
+    const fromName = t.from === 'BANK' ? '🏦 Банк' : ((players[t.from] ? (players[t.from].avatarImg ? '👤 ' : getPlayerAvatar(players[t.from]) + ' ') : '') + (players[t.from]?.name || t.from));
+    const toName = t.to === 'BANK' ? '🏦 Банк' : ((players[t.to] ? (players[t.to].avatarImg ? '👤 ' : getPlayerAvatar(players[t.to]) + ' ') : '') + (players[t.to]?.name || t.to));
     return `<div class="history-item">
       <div>${escapeHtml(fromName)} → ${escapeHtml(toName)}<br><span style="color:var(--text-dim);font-size:11px">${new Date(t.timestamp).toLocaleTimeString('ru-RU')}</span></div>
       <div style="font-weight:800">${money(t.amount)} ₽</div>
@@ -1788,7 +2152,7 @@ function addPlayerManually() {
   const bal = parseInt(document.getElementById('newPlayerBalance').value, 10) || 0;
   if (!name) { showToast('Введите имя', 'error'); return; }
   const id = uid();
-  hostState.players[id] = { id, name, balance: bal, avatar: selectedAddPlayerAvatar || randomAvatar() };
+  hostState.players[id] = { id, name, balance: bal, avatar: selectedAddPlayerAvatar || randomAvatar(), avatarImg: null };
   saveHostState(); publishHostState(); renderHostUI();
   closeModal('modal-add-player');
   showToast(`✅ ${name} добавлен`, 'success');
@@ -1861,8 +2225,14 @@ function openOperationModal(playerId) {
   opTargetId = null;
   calcValue = '';
 
-  document.getElementById('opTitle').textContent = `${getPlayerAvatar(player)} ${player.name}`;
-  document.getElementById('opPlayerInfo').textContent = 'Баланс: ' + (revealedHostPlayers[player.id] ? money(player.balance) + ' ₽' : '•••• ₽');
+  const avWrap = document.getElementById('opAvatarWrap');
+  if (player.avatarImg) {
+    avWrap.innerHTML = `<img src="${player.avatarImg}" alt="">`;
+  } else {
+    avWrap.textContent = getPlayerAvatar(player);
+  }
+  document.getElementById('opTitle').textContent = player.name;
+  document.getElementById('opPlayerInfo').textContent = 'Баланс: ' + money(player.balance) + ' ₽';
   document.getElementById('calcDisplay').textContent = '0';
 
   document.querySelectorAll('.op-types button').forEach(b => {
@@ -1872,7 +2242,7 @@ function openOperationModal(playerId) {
   const targetList = document.getElementById('targetList');
   targetList.innerHTML = Object.values(hostState.players)
     .filter(p => p.id !== player.id)
-    .map(p => `<button onclick="selectTarget(this,'${p.id}')">${getPlayerAvatar(p)} ${escapeHtml(p.name)}</button>`)
+    .map(p => `<button onclick="selectTarget(this,'${p.id}')">${p.avatarImg ? '👤' : getPlayerAvatar(p)} ${escapeHtml(p.name)}</button>`)
     .join('');
   document.getElementById('targetWrap').style.display = 'none';
 
@@ -1995,238 +2365,5 @@ function startPlayerMode(code) {
   playerGameState = null;
   pendingPlayerName = null;
   lastWalletBalance = null;
-  lastWalletRenderSignature = '';
-
-  document.getElementById('joinGameCodeLabel').textContent = code;
-  selectedJoinAvatar = randomAvatar();
-  renderAvatarGrid('joinAvatarGrid', selectedJoinAvatar, 'selectJoinAvatar');
-  showScreen('screen-player-join');
-  document.getElementById('joinStatus').textContent = 'Подключение к игре...';
-
-  initMQTT();
-}
-
-function sendJoinMessage() {
-  if (!mqtt || !mqtt.connected || !pendingPlayerName || !myPlayerId) return;
-  mqtt.publish(TOPIC_PREFIX + gameCode + '/join', JSON.stringify({
-    id: myPlayerId, name: pendingPlayerName,
-    avatar: pendingPlayerAvatar || selectedJoinAvatar || randomAvatar()
-  }), false);
-}
-
-function registerPlayer() {
-  vibrate(20);
-  const name = document.getElementById('playerNameInput').value.trim();
-  if (!name) { showToast('Введите имя', 'error'); return; }
-  pendingPlayerName = name;
-  pendingPlayerAvatar = selectedJoinAvatar || randomAvatar();
-
-  if (playerGameState && playerGameState.players) {
-    const existing = Object.values(playerGameState.players).find(p => p.name.toLowerCase() === name.toLowerCase());
-    if (existing && !myPlayerId) {
-      myPlayerId = existing.id;
-      localStorage.setItem('mb_player_' + gameCode, myPlayerId);
-    }
-  }
-  if (!myPlayerId) {
-    myPlayerId = uid();
-    localStorage.setItem('mb_player_' + gameCode, myPlayerId);
-  }
-
-  document.getElementById('joinStatus').textContent = 'Отправляем данные ведущему...';
-  sendJoinMessage();
-  startJoinRetry();
-}
-
-function startJoinRetry() {
-  stopJoinRetry();
-  let attempts = 0;
-  joinRetryTimer = setInterval(() => {
-    if (isHost) { stopJoinRetry(); return; }
-    if (playerGameState && myPlayerId && playerGameState.players && playerGameState.players[myPlayerId]) {
-      stopJoinRetry();
-      showScreen('screen-player-wallet');
-      renderPlayerWallet();
-      return;
-    }
-    attempts++;
-    if (attempts > 15) {
-      stopJoinRetry();
-      document.getElementById('joinStatus').textContent = 'Ведущий офлайн или не получил запрос. Попробуйте ещё раз.';
-      return;
-    }
-    sendJoinMessage();
-    document.getElementById('joinStatus').textContent = 'Ожидание ответа ведущего... (' + attempts + ')';
-  }, 1500);
-}
-function stopJoinRetry() { if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; } }
-
-function toggleOwnBalance() {
-  vibrate(15);
-  if (ownBalanceRevealed) {
-    ownBalanceRevealed = false;
-    if (ownBalanceHideTimer) { clearTimeout(ownBalanceHideTimer); ownBalanceHideTimer = null; }
-  } else {
-    ownBalanceRevealed = true;
-    if (ownBalanceHideTimer) clearTimeout(ownBalanceHideTimer);
-    ownBalanceHideTimer = setTimeout(() => {
-      ownBalanceRevealed = false; ownBalanceHideTimer = null; renderPlayerWallet();
-    }, 6000);
-  }
-  renderPlayerWallet();
-}
-
-function openWalletAvatarModal() {
-  vibrate(15);
-  if (!playerGameState || !myPlayerId) return;
-  const p = playerGameState.players?.[myPlayerId];
-  const cur = getPlayerAvatar(p);
-  renderAvatarGrid('walletAvatarGrid', cur, 'selectWalletAvatar');
-  document.getElementById('modal-wallet-avatar').classList.add('active');
-}
-
-function openSpyModal() {
-  vibrate(15);
-  if (!playerGameState || !myPlayerId) return;
-  const me = playerGameState.players[myPlayerId];
-  if (!me) return;
-  renderSpyTargets(me);
-  document.getElementById('modal-spy').classList.add('active');
-}
-
-function renderPlayerWallet() {
-  if (!playerGameState || !myPlayerId) return;
-  const p = playerGameState.players?.[myPlayerId];
-  if (!p) return;
-
-  document.getElementById('walletAvatarLabel').textContent = getPlayerAvatar(p);
-  document.getElementById('walletPlayerName').textContent = p.name;
-
-  const balEl = document.getElementById('walletBalance');
-  balEl.textContent = ownBalanceRevealed ? money(p.balance) + ' ₽' : '👁 •••• ₽';
-  balEl.className = 'balance-pill' + (ownBalanceRevealed ? '' : ' masked') + (p.balance < 0 ? ' negative' : '');
-
-  // Вспышка экрана при изменении баланса (только после первой загрузки)
-  const prev = lastWalletBalance;
-  lastWalletBalance = p.balance;
-  if (prev !== null && prev !== p.balance) {
-    triggerScreenFlash(p.balance > prev ? 'green' : 'red');
-  }
-
-  renderSpyTargets(p);
-  renderPlayerHistory(p);
-}
-
-function renderSpyTargets(me) {
-  const el = document.getElementById('spyTargetsList');
-  const others = Object.values(playerGameState.players || {}).filter(p => p.id !== myPlayerId);
-  if (others.length === 0) {
-    el.innerHTML = '<div class="empty">Других игроков пока нет</div>';
-    return;
-  }
-  const now = Date.now();
-  const cost = Math.max(1, Math.round((me.balance || 0) * 0.3));
-  el.innerHTML = others.map(o => {
-    const info = spiedInfo[o.id];
-    const active = info && info.expiresAt > now;
-    const av = getPlayerAvatar(o);
-    const label = active
-      ? `🕵️ ${av} ${escapeHtml(o.name)}: ${money(info.balance)} ₽`
-      : `🔍 ${av} ${escapeHtml(o.name)} — ${money(cost)} ₽`;
-    return `<button class="spy-btn ${active ? 'revealed' : ''}" onclick="requestSpy('${o.id}')">${label}</button>`;
-  }).join('');
-}
-
-function requestSpy(targetId) {
-  vibrate(15);
-  if (!playerGameState || !myPlayerId) return;
-  const me = playerGameState.players[myPlayerId];
-  const target = playerGameState.players[targetId];
-  if (!me || !target) return;
-
-  if ((me.balance || 0) <= 0) { showToast('У вас нет капитала для разведки', 'error'); return; }
-
-  const cost = Math.max(1, Math.round(me.balance * 0.3));
-  showConfirm(
-    '🕵️ Разведка',
-    `Разведать баланс игрока ${target.name} за ${money(cost)} ₽ (30% вашего капитала)?`,
-    () => {
-      closeModal('modal-spy');
-      vibrate(25);
-      if (mqtt && mqtt.connected) {
-        mqtt.publish(TOPIC_PREFIX + gameCode + '/action', JSON.stringify({
-          type: 'spy', from: myPlayerId, target: targetId, timestamp: Date.now()
-        }));
-      } else {
-        showToast('Нет соединения с ведущим', 'error');
-      }
-    }
-  );
-}
-
-function handleSpyResult(res) {
-  if (res.error) { showToast(res.error, 'error'); return; }
-  const expiresAt = Date.now() + 30000;
-  spiedInfo[res.targetId] = {
-    name: res.targetName, balance: res.targetBalance,
-    cost: res.cost, expiresAt
-  };
-
-  if (spiedExpiryTimers[res.targetId]) clearTimeout(spiedExpiryTimers[res.targetId]);
-  spiedExpiryTimers[res.targetId] = setTimeout(() => {
-    delete spiedInfo[res.targetId];
-    delete spiedExpiryTimers[res.targetId];
-    if (playerGameState && myPlayerId && playerGameState.players?.[myPlayerId]) {
-      renderSpyTargets(playerGameState.players[myPlayerId]);
-    }
-  }, 30000);
-
-  closeModal('modal-spy');
-  document.getElementById('spyResultText').textContent = `${res.targetAvatar || '🕵️'} ${res.targetName}: ${money(res.targetBalance)} ₽`;
-  document.getElementById('spyResultSub').textContent = `Списано ${money(res.cost)} ₽ в банк. Баланс виден 30 секунд.`;
-  document.getElementById('modal-spy-result').classList.add('active');
-
-  if (playerGameState && myPlayerId && playerGameState.players?.[myPlayerId]) {
-    renderSpyTargets(playerGameState.players[myPlayerId]);
-  }
-}
-
-function renderPlayerHistory(me) {
-  const histEl = document.getElementById('walletHistory');
-  const players = playerGameState.players || {};
-  const txs = Object.values(playerGameState.transactions || {})
-    .filter(t => t.from === myPlayerId || t.to === myPlayerId)
-    .sort((a,b) => b.timestamp - a.timestamp)
-    .slice(0, 30);
-
-  if (txs.length === 0) {
-    histEl.innerHTML = '<div class="empty">Операций пока нет</div>';
-  } else {
-    histEl.innerHTML = txs.map(t => {
-      const isOut = t.from === myPlayerId;
-      const otherId = isOut ? t.to : t.from;
-      const otherName = otherId === 'BANK' ? '🏦 Банк' : ((players[otherId] ? getPlayerAvatar(players[otherId]) + ' ' : '') + (players[otherId]?.name || otherId));
-      return `<div class="history-item">
-        <div>${isOut ? '→' : '←'} ${escapeHtml(otherName)}<br><span style="color:var(--text-dim);font-size:11px">${new Date(t.timestamp).toLocaleTimeString('ru-RU')}</span></div>
-        <div class="${isOut ? 'amount-minus' : 'amount-plus'}">${isOut ? '-' : '+'}${money(t.amount)} ₽</div>
-      </div>`;
-    }).join('');
-  }
-}
-
-/* ================= ИНИЦИАЛИЗАЦИЯ ================= */
-(function init() {
-  ensureQRLib();
-  refreshResumeButton();
-
-  const params = new URLSearchParams(location.search);
-  const game = params.get('game');
-  if (game) {
-    startPlayerMode(game.toUpperCase());
-  } else {
-    showScreen('screen-start');
-  }
-})();
-</script>
-</body>
-</html>
+  joinSourceImg = null;
+  pendingJoinAvatarImg = null

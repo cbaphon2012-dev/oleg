@@ -154,6 +154,33 @@
   }
   .bank-card h3 { color: var(--gold); position: relative; z-index: 1; }
 
+  .bank-mode-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 10px 0 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .bank-mode-btn {
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    background: rgba(15, 9, 26, 0.6);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .bank-mode-btn.active {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+  }
+
   .player-row {
     display: flex;
     justify-content: space-between;
@@ -191,17 +218,18 @@
     border-radius: 999px;
     padding: 4px 12px;
     display: inline-block;
-    transition: all 0.2s;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    will-change: transform;
   }
   .balance-pill.negative { color: var(--coral); background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.35); }
   .balance-pill.masked { color: var(--text-muted); background: rgba(255, 255, 255, 0.06); border: 1px dashed rgba(255, 255, 255, 0.2); }
 
   @keyframes balPop {
     0% { transform: scale(1); }
-    40% { transform: scale(1.18); filter: brightness(1.35); }
+    45% { transform: scale(1.15); }
     100% { transform: scale(1); }
   }
-  .balance-pill.pop { animation: balPop 0.4s ease-out; }
+  .balance-pill.pop { animation: balPop 0.32s ease-out; }
 
   .screen { display: none; }
   .screen.active { display: block; animation: fadeUp 0.22s ease-out; }
@@ -293,7 +321,7 @@
   .undo-btn:active { transform: scale(0.95); }
   @keyframes undoPulse {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.06); }
+    50% { transform: scale(1.05); }
   }
 
   .history-item {
@@ -526,38 +554,28 @@
     letter-spacing: 1px;
   }
 
-  /* ===== ВСПЫШКА ЭКРАНА ПРИ ИЗМЕНЕНИИ БАЛАНСА ===== */
+  /* ===== ВСПЫШКА ЭКРАНА (GPU-композитинг, без тяжёлых теней) ===== */
   #screenFlash {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 250;
     opacity: 0;
+    will-change: opacity;
+    transform: translateZ(0);
+    contain: strict;
   }
   #screenFlash.flash-green {
-    animation: flashScreenGreen 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    background:
-      radial-gradient(circle at 50% 40%, rgba(69, 240, 189, 0.45) 0%, rgba(16, 185, 129, 0.2) 42%, transparent 75%),
-      linear-gradient(180deg, rgba(69, 240, 189, 0.25), rgba(16, 185, 129, 0.08));
-    box-shadow: inset 0 0 130px rgba(69, 240, 189, 0.85);
+    background: radial-gradient(circle at 50% 45%, rgba(69, 240, 189, 0.52) 0%, rgba(16, 185, 129, 0.24) 45%, rgba(16, 185, 129, 0.04) 100%);
+    animation: flashFade 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   #screenFlash.flash-red {
-    animation: flashScreenRed 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    background:
-      radial-gradient(circle at 50% 40%, rgba(255, 107, 145, 0.45) 0%, rgba(225, 29, 72, 0.2) 42%, transparent 75%),
-      linear-gradient(180deg, rgba(255, 107, 145, 0.25), rgba(225, 29, 72, 0.08));
-    box-shadow: inset 0 0 130px rgba(255, 107, 145, 0.85);
+    background: radial-gradient(circle at 50% 45%, rgba(255, 107, 145, 0.52) 0%, rgba(225, 29, 72, 0.24) 45%, rgba(225, 29, 72, 0.04) 100%);
+    animation: flashFade 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  @keyframes flashScreenGreen {
+  @keyframes flashFade {
     0% { opacity: 0; }
-    15% { opacity: 1; }
-    55% { opacity: 0.65; }
-    100% { opacity: 0; }
-  }
-  @keyframes flashScreenRed {
-    0% { opacity: 0; }
-    15% { opacity: 1; }
-    55% { opacity: 0.65; }
+    16% { opacity: 1; }
     100% { opacity: 0; }
   }
 
@@ -664,8 +682,13 @@
 
   <div class="card bank-card" style="text-align:center">
     <h3 style="margin-top:0">💰 Касса банка</h3>
-    <div id="hostBankBalance" class="balance-pill masked" style="font-size:28px;padding:8px 22px" onclick="toggleHostBank()">👁 •••• ₽</div>
-    <div class="hint">тапни по сумме, чтобы подсмотреть</div>
+    <div class="bank-mode-row">
+      <button id="bankModeSumBtn" class="bank-mode-btn" onclick="setBankMode(false)">💵 Сумма</button>
+      <button id="bankModeInfBtn" class="bank-mode-btn" onclick="setBankMode(true)">♾️ Бесконечность</button>
+    </div>
+    <div id="hostBankBalance" class="balance-pill masked" style="font-size:28px;padding:8px 22px;margin-top:4px" onclick="toggleHostBank()">👁 •••• ₽</div>
+    <div class="hint" style="margin-bottom:8px">тапни по сумме, чтобы подсмотреть</div>
+    <button id="bankEditBtn" class="btn sm secondary" onclick="openBankSettingsModal()">✏️ Изменить сумму</button>
   </div>
 
   <div class="card" style="text-align:center">
@@ -737,6 +760,36 @@
   <div class="card">
     <h3 style="margin-top:0">🧾 Мои операции</h3>
     <div id="walletHistory"></div>
+  </div>
+</div>
+
+<!-- МОДАЛ: НАСТРОЙКИ БАНКА -->
+<div id="modal-bank-settings" class="modal">
+  <div class="modal-content">
+    <h3>⚙️ Настройки кассы банка</h3>
+    <label>Режим кассы</label>
+    <div class="bank-mode-row" style="justify-content:flex-start;margin:8px 0 12px">
+      <button id="modalBankModeSumBtn" class="bank-mode-btn" onclick="setBankModeFromModal(false)">💵 Сумма</button>
+      <button id="modalBankModeInfBtn" class="bank-mode-btn" onclick="setBankModeFromModal(true)">♾️ Бесконечность</button>
+    </div>
+    <div id="bankSumSection">
+      <label>Сумма в кассе (₽)</label>
+      <input id="bankBalanceInput" type="number" placeholder="100000">
+      <div class="quick-chips" style="margin-top:8px">
+        <button type="button" onclick="setBankInput(10000)">10 000</button>
+        <button type="button" onclick="setBankInput(50000)">50 000</button>
+        <button type="button" onclick="setBankInput(100000)">100 000</button>
+        <button type="button" onclick="setBankInput(500000)">500 000</button>
+      </div>
+      <p class="hint">При режиме «Сумма» выдача уменьшает кассу, а оплаты игроков — увеличивают.</p>
+    </div>
+    <div id="bankInfSection" style="display:none">
+      <p class="hint" style="padding:10px;background:rgba(251,191,36,0.1);border:1px dashed rgba(251,191,36,0.35);border-radius:12px">
+        ♾️ В режиме бесконечности банк может выдавать любые суммы, а касса не меняется.
+      </p>
+    </div>
+    <button class="btn success block" onclick="saveBankSettings()">Сохранить</button>
+    <button class="btn secondary block" onclick="closeModal('modal-bank-settings')">Отмена</button>
   </div>
 </div>
 
@@ -815,7 +868,6 @@
 
     <label>Сумма</label>
 
-    <!-- БЫСТРЫЕ ЧИПСЫ -->
     <div class="quick-chips">
       <button onclick="quickAmount('+50')">+50</button>
       <button onclick="quickAmount('+100')">+100</button>
@@ -904,19 +956,23 @@ function popElement(elOrId) {
   el.classList.remove('pop');
   void el.offsetWidth;
   el.classList.add('pop');
-  setTimeout(() => el.classList.remove('pop'), 450);
+  setTimeout(() => el.classList.remove('pop'), 340);
 }
 
 let flashTimer = null;
 function triggerScreenFlash(type) {
   const el = document.getElementById('screenFlash');
   if (!el) return;
-  el.className = '';
+  el.classList.remove('flash-green', 'flash-red');
   void el.offsetWidth;
-  el.className = type === 'green' ? 'flash-green' : 'flash-red';
-  vibrate(type === 'green' ? [20, 40, 20] : [60]);
+  requestAnimationFrame(() => {
+    el.classList.add(type === 'green' ? 'flash-green' : 'flash-red');
+  });
+  vibrate(type === 'green' ? [15, 30, 15] : [45]);
   clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { el.className = ''; }, 950);
+  flashTimer = setTimeout(() => {
+    el.classList.remove('flash-green', 'flash-red');
+  }, 780);
 }
 
 /* ================= МУЛЬТЯШНЫЕ АВАТАРКИ ================= */
@@ -1193,7 +1249,7 @@ let mqtt = null;
 let gameCode = null;
 let isHost = false;
 let myPlayerId = null;
-let hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE };
+let hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE, bankInfinite: false };
 let playerGameState = null;
 let joinRetryTimer = null;
 let pendingPlayerName = null;
@@ -1222,6 +1278,10 @@ let lastUndo = null;
 let undoInterval = null;
 
 let lastWalletBalance = null;
+let lastWalletRenderSignature = '';
+
+// Настройки банка в модалке
+let modalBankMode = false;
 
 function makeCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1274,11 +1334,12 @@ function initMQTT() {
 }
 
 function normalizeState(st) {
-  if (!st || typeof st !== 'object') return { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE };
+  if (!st || typeof st !== 'object') return { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE, bankInfinite: false };
   return {
     players: st.players && typeof st.players === 'object' ? st.players : {},
     transactions: st.transactions && typeof st.transactions === 'object' ? st.transactions : {},
-    bankBalance: typeof st.bankBalance === 'number' ? st.bankBalance : DEFAULT_BANK_BALANCE
+    bankBalance: typeof st.bankBalance === 'number' ? st.bankBalance : DEFAULT_BANK_BALANCE,
+    bankInfinite: !!st.bankInfinite
   };
 }
 
@@ -1353,7 +1414,9 @@ function processSpyAction(act) {
   }
 
   from.balance -= cost;
-  hostState.bankBalance = (hostState.bankBalance || 0) + cost;
+  if (!hostState.bankInfinite) {
+    hostState.bankBalance = (hostState.bankBalance || 0) + cost;
+  }
 
   const txId = 'T' + Date.now() + '_spy';
   hostState.transactions[txId] = { from: from.id, to: 'BANK', amount: cost, timestamp: Date.now() };
@@ -1397,7 +1460,7 @@ function createNewGame() {
   vibrate(20);
   gameCode = makeCode();
   isHost = true;
-  hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE };
+  hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE, bankInfinite: false };
   saveHostState();
   enterHostMode();
 }
@@ -1408,7 +1471,7 @@ function resumeHostGame() {
   const raw = code ? localStorage.getItem('mb_host_state_' + code) : null;
   if (!code || !raw) return;
   gameCode = code; isHost = true;
-  try { hostState = normalizeState(JSON.parse(raw)); } catch(e) { hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE }; }
+  try { hostState = normalizeState(JSON.parse(raw)); } catch(e) { hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE, bankInfinite: false }; }
   enterHostMode();
 }
 
@@ -1416,7 +1479,7 @@ function restoreHostByCode() {
   const code = document.getElementById('restoreCodeInput').value.trim().toUpperCase();
   if (!code || code.length < 4) { showToast('Введите код игры', 'error'); return; }
   gameCode = code; isHost = true;
-  hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE };
+  hostState = { players: {}, transactions: {}, bankBalance: DEFAULT_BANK_BALANCE, bankInfinite: false };
   let gotState = false;
   const timer = setTimeout(() => {
     if (!gotState) { saveHostState(); enterHostMode(); }
@@ -1468,6 +1531,60 @@ function goStart() {
   showScreen('screen-start');
 }
 
+/* ================= БАНК: РЕЖИМ СУММА / БЕСКОНЕЧНОСТЬ ================= */
+function setBankMode(infinite) {
+  vibrate(20);
+  hostState.bankInfinite = !!infinite;
+  if (!hostState.bankInfinite && (typeof hostState.bankBalance !== 'number' || isNaN(hostState.bankBalance))) {
+    hostState.bankBalance = DEFAULT_BANK_BALANCE;
+  }
+  saveHostState();
+  publishHostState();
+  renderHostUI();
+  showToast(infinite ? '♾️ Банк: бесконечность' : '💵 Банк: фиксированная сумма', 'success');
+}
+
+function openBankSettingsModal() {
+  vibrate(15);
+  modalBankMode = !!hostState.bankInfinite;
+  document.getElementById('bankBalanceInput').value = hostState.bankBalance ?? DEFAULT_BANK_BALANCE;
+  updateBankModalUI();
+  document.getElementById('modal-bank-settings').classList.add('active');
+}
+
+function setBankModeFromModal(infinite) {
+  vibrate(15);
+  modalBankMode = !!infinite;
+  updateBankModalUI();
+}
+
+function updateBankModalUI() {
+  document.getElementById('modalBankModeSumBtn').classList.toggle('active', !modalBankMode);
+  document.getElementById('modalBankModeInfBtn').classList.toggle('active', modalBankMode);
+  document.getElementById('bankSumSection').style.display = modalBankMode ? 'none' : 'block';
+  document.getElementById('bankInfSection').style.display = modalBankMode ? 'block' : 'none';
+}
+
+function setBankInput(val) {
+  vibrate(10);
+  document.getElementById('bankBalanceInput').value = val;
+}
+
+function saveBankSettings() {
+  vibrate(25);
+  const val = parseInt(document.getElementById('bankBalanceInput').value, 10);
+  if (!modalBankMode) {
+    if (isNaN(val) || val < 0) { showToast('Введите корректную сумму', 'error'); return; }
+    hostState.bankBalance = val;
+  }
+  hostState.bankInfinite = modalBankMode;
+  saveHostState();
+  publishHostState();
+  renderHostUI();
+  closeModal('modal-bank-settings');
+  showToast('✅ Настройки банка сохранены', 'success');
+}
+
 /* ================= UNDO ================= */
 function setUndo(txId) {
   lastUndo = { txId, expiresAt: Date.now() + 30000 };
@@ -1501,11 +1618,15 @@ function undoLast() {
   if (tx.from === 'BANK') {
     const p = hostState.players[tx.to];
     if (p) { p.balance -= tx.amount; affectedIds.push(p.id); }
-    hostState.bankBalance = (hostState.bankBalance || 0) + tx.amount;
+    if (!hostState.bankInfinite) {
+      hostState.bankBalance = (hostState.bankBalance || 0) + tx.amount;
+    }
   } else if (tx.to === 'BANK') {
     const p = hostState.players[tx.from];
     if (p) { p.balance += tx.amount; affectedIds.push(p.id); }
-    hostState.bankBalance = (hostState.bankBalance || 0) - tx.amount;
+    if (!hostState.bankInfinite) {
+      hostState.bankBalance = (hostState.bankBalance || 0) - tx.amount;
+    }
   } else {
     const from = hostState.players[tx.from];
     const to = hostState.players[tx.to];
@@ -1534,9 +1655,20 @@ function renderHostUI() {
   document.getElementById('hostCodeBig').textContent = gameCode || '';
   document.getElementById('hostJoinUrl').textContent = gameCode ? getJoinUrl() : '';
 
+  // Режим банка
+  const isInf = !!hostState.bankInfinite;
+  document.getElementById('bankModeSumBtn').classList.toggle('active', !isInf);
+  document.getElementById('bankModeInfBtn').classList.toggle('active', isInf);
+  document.getElementById('bankEditBtn').style.display = isInf ? 'none' : 'inline-block';
+
   const bankEl = document.getElementById('hostBankBalance');
-  bankEl.textContent = hostBankRevealed ? money(hostState.bankBalance || 0) + ' ₽' : '👁 •••• ₽';
-  bankEl.className = 'balance-pill' + (hostBankRevealed ? '' : ' masked') + ((hostState.bankBalance || 0) < 0 ? ' negative' : '');
+  if (isInf) {
+    bankEl.textContent = hostBankRevealed ? '♾️ Бесконечность' : '👁 ••••';
+    bankEl.className = 'balance-pill' + (hostBankRevealed ? '' : ' masked');
+  } else {
+    bankEl.textContent = hostBankRevealed ? money(hostState.bankBalance || 0) + ' ₽' : '👁 •••• ₽';
+    bankEl.className = 'balance-pill' + (hostBankRevealed ? '' : ' masked') + ((hostState.bankBalance || 0) < 0 ? ' negative' : '');
+  }
 
   const players = Object.values(hostState.players || {});
   const listEl = document.getElementById('hostPlayersList');
@@ -1809,14 +1941,18 @@ function executeOperation() {
 
   if (opType === 'bank-to-player') {
     player.balance += amount;
-    hostState.bankBalance = (hostState.bankBalance || 0) - amount;
+    if (!hostState.bankInfinite) {
+      hostState.bankBalance = (hostState.bankBalance || 0) - amount;
+    }
     hostState.transactions[txId] = { from: 'BANK', to: player.id, amount, timestamp: Date.now() };
     affectedIds = [player.id];
     toastMsg = `💰 +${money(amount)} ₽ → ${player.name}`;
   } else if (opType === 'player-to-bank') {
     if (player.balance < amount) { showToast('Недостаточно средств', 'error'); return; }
     player.balance -= amount;
-    hostState.bankBalance = (hostState.bankBalance || 0) + amount;
+    if (!hostState.bankInfinite) {
+      hostState.bankBalance = (hostState.bankBalance || 0) + amount;
+    }
     hostState.transactions[txId] = { from: player.id, to: 'BANK', amount, timestamp: Date.now() };
     affectedIds = [player.id];
     toastMsg = `💸 −${money(amount)} ₽ у ${player.name}`;
@@ -1859,6 +1995,7 @@ function startPlayerMode(code) {
   playerGameState = null;
   pendingPlayerName = null;
   lastWalletBalance = null;
+  lastWalletRenderSignature = '';
 
   document.getElementById('joinGameCodeLabel').textContent = code;
   selectedJoinAvatar = randomAvatar();

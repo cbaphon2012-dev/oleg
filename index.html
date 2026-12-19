@@ -4,34 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Monopoly Bank</title>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/lib/browser.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:#0f172a; color:#e2e8f0; padding-bottom:24px; }
-  header { padding:12px 16px; background:#1e293b; position:sticky; top:0; z-index:20; }
-  .top-row { display:flex; justify-content:space-between; align-items:center; }
-  .top-row h1 { margin:0; font-size:16px; }
-  .nav-btns { display:flex; gap:8px; margin-top:10px; }
-  .nav-btns button { flex:1; padding:12px; border-radius:10px; border:none; background:#334155; color:#cbd5e1; font-size:15px; font-weight:600; }
-  .nav-btns button.active { background:#3b82f6; color:#fff; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:#0f172a; color:#e2e8f0; padding-bottom:30px; }
+  header { padding:10px 12px; background:#1e293b; position:sticky; top:0; z-index:20; box-shadow:0 2px 10px rgba(0,0,0,.3); }
+  .top-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .top-row h1 { margin:0; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .action-btns { display:flex; gap:6px; margin-top:8px; }
+  .action-btns button { flex:1; padding:10px 4px; border-radius:10px; border:none; background:#334155; color:#e2e8f0; font-size:12px; font-weight:600; }
+  .action-btns button.primary { background:#3b82f6; color:#fff; }
   .btn { background:#3b82f6; color:#fff; border:none; border-radius:10px; padding:12px 16px; font-size:15px; font-weight:600; cursor:pointer; }
-  .btn:active { opacity:.7; }
+  .btn:active { opacity:.75; }
   .btn.secondary { background:#334155; }
   .btn.danger { background:#ef4444; }
   .btn.success { background:#22c55e; }
   .btn.sm { padding:8px 10px; font-size:13px; }
   .btn.block { display:block; width:100%; margin:8px 0; }
   .card { background:#1e293b; border-radius:14px; padding:14px; margin:10px; }
-  .player-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #334155; }
+  .player-row { display:flex; justify-content:space-between; align-items:center; padding:12px 4px; border-bottom:1px solid #334155; cursor:pointer; }
+  .player-row:active { background:#293548; }
   .player-row:last-child { border-bottom:none; }
-  .balance { font-weight:700; color:#22c55e; font-size:17px; }
+  .balance { font-weight:700; color:#22c55e; font-size:18px; }
   .balance.negative { color:#ef4444; }
   .screen { display:none; }
   .screen.active { display:block; }
-  input, select { width:100%; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#e2e8f0; font-size:15px; margin:6px 0; }
+  input { width:100%; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#e2e8f0; font-size:15px; margin:6px 0; }
   label { font-size:13px; color:#94a3b8; display:block; margin-top:8px; }
   #qrReader { width:100%; border-radius:12px; overflow:hidden; }
   .qr-box { background:#fff; padding:12px; border-radius:12px; display:inline-block; }
@@ -39,88 +40,140 @@
   .history-item:last-child { border-bottom:none; }
   .amount-plus { color:#22c55e; font-weight:600; }
   .amount-minus { color:#ef4444; font-weight:600; }
-  .empty { text-align:center; color:#64748b; padding:24px; }
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:flex-end; justify-content:center; z-index:100; }
+  .empty { text-align:center; color:#64748b; padding:20px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.8); display:none; align-items:flex-end; justify-content:center; z-index:100; }
   .modal.active { display:flex; }
-  .modal-content { background:#1e293b; border-radius:16px 16px 0 0; padding:16px; width:100%; max-height:92vh; overflow-y:auto; }
-  .modal-content h3 { margin-top:0; }
-  .op-types { display:flex; gap:8px; margin:10px 0; }
-  .op-types button { flex:1; padding:10px 4px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:12px; font-weight:600; }
+  .modal-content { background:#1e293b; border-radius:18px 18px 0 0; padding:16px; width:100%; max-height:92vh; overflow-y:auto; }
+  .modal-content h3 { margin:0 0 6px 0; }
+  .op-types { display:flex; gap:6px; margin:10px 0; }
+  .op-types button { flex:1; padding:10px 2px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:11px; font-weight:700; }
   .op-types button.active { background:#3b82f6; border-color:#3b82f6; color:#fff; }
-  .target-list { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
-  .target-list button { padding:10px 14px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:13px; }
+  .target-list { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .target-list button { padding:10px 14px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:13px; font-weight:600; }
   .target-list button.active { background:#22c55e; border-color:#22c55e; color:#fff; }
-  .calc-display { font-size:28px; font-weight:700; text-align:right; padding:12px; background:#0f172a; border-radius:10px; margin:8px 0; min-height:56px; }
-  .calc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0; }
-  .calc-grid button { padding:14px; border-radius:10px; border:none; background:#334155; color:#fff; font-size:18px; font-weight:600; }
+  .calc-display { font-size:30px; font-weight:800; text-align:right; padding:10px 14px; background:#0f172a; border-radius:10px; margin:6px 0; min-height:54px; color:#38bdf8; }
+  .calc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:6px 0; }
+  .calc-grid button { padding:14px 0; border-radius:10px; border:none; background:#334155; color:#fff; font-size:19px; font-weight:700; }
   .calc-grid button:active { background:#475569; }
   .calc-grid button.wide { grid-column: span 2; }
-  .calc-grid button.clear { background:#ef4444; }
   .calc-grid button.back { background:#64748b; }
+  .calc-grid button.clear { background:#ef4444; }
+  .game-code-big { font-size:28px; font-weight:800; letter-spacing:3px; text-align:center; color:#38bdf8; margin:8px 0; }
+  .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e; margin-right:5px; }
+  .status-dot.off { background:#ef4444; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="top-row">
-    <h1>🎲 Monopoly Bank</h1>
-    <button class="btn sm secondary" onclick="resetGame()">Новая игра</button>
-  </div>
-  <div class="nav-btns">
-    <button id="nav-bank" class="active" onclick="switchTab('bank')">🏦 Банк</button>
-    <button id="nav-player" onclick="switchTab('player')">👤 Игрок</button>
-  </div>
-</header>
-
-<!-- ЭКРАН БАНКА -->
-<div id="screen-bank" class="screen active">
-  <div class="card">
-    <h3 style="margin-top:0">Игроки</h3>
-    <div id="playersList"></div>
-    <button class="btn block" onclick="openAddPlayer()">+ Добавить игрока</button>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">Сканировать QR игрока</h3>
-    <div id="qrReader"></div>
-    <button class="btn block" onclick="startScan()">📷 Начать сканирование</button>
-    <button class="btn secondary block" onclick="stopScan()">Остановить</button>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">История</h3>
-    <div id="historyList"></div>
+<!-- СТАРТОВЫЙ ЭКРАН -->
+<div id="screen-start" class="screen active">
+  <header><div class="top-row"><h1>🎲 Monopoly Bank</h1></div></header>
+  <div class="card" style="text-align:center;margin-top:24px">
+    <h2 style="margin-top:0">Онлайн-банк для Монополии</h2>
+    <p style="color:#94a3b8;font-size:14px">Ведущий создаёт игру, игроки подключаются по QR-коду</p>
+    <button class="btn success block" onclick="createNewGame()">➕ Создать игру (Ведущий)</button>
+    <div style="margin:16px 0;color:#64748b;font-size:13px">— или войти по коду —</div>
+    <input id="joinCodeInput" placeholder="Код игры (например, A7K2M)" style="text-transform:uppercase;text-align:center">
+    <button class="btn block" onclick="joinByCodeFromStart()">Войти как игрок</button>
+    <div id="resumeWrap" style="display:none;margin-top:12px">
+      <button class="btn secondary block" onclick="resumeHostGame()">Продолжить прошлую игру</button>
+    </div>
   </div>
 </div>
 
-<!-- ЭКРАН ИГРОКА -->
-<div id="screen-player" class="screen">
-  <div class="card" style="text-align:center">
-    <h3 style="margin-top:0">Мой QR</h3>
-    <select id="playerSelect" onchange="renderPlayerQR()"></select>
-    <div id="playerQR" style="margin-top:12px"></div>
-    <p style="color:#94a3b8;font-size:13px">Покажите этот код ведущему</p>
-  </div>
+<!-- ЭКРАН ВЕДУЩЕГО -->
+<div id="screen-host" class="screen">
+  <header>
+    <div class="top-row">
+      <h1>🏦 Банк · <span id="hostCodeLabel" style="color:#38bdf8"></span></h1>
+      <button class="btn sm secondary" onclick="exitToStart()">Выход</button>
+    </div>
+    <div class="action-btns">
+      <button class="primary" onclick="openJoinQRModal()">📱 QR входа</button>
+      <button class="primary" onclick="openAddPlayerModal()">➕ Игрок</button>
+      <button class="primary" onclick="openScannerModal()">📷 Сканер</button>
+    </div>
+  </header>
+
   <div class="card">
-    <h3 style="margin-top:0">Баланс</h3>
-    <div id="playerBalance" class="balance" style="font-size:32px;text-align:center">—</div>
+    <h3 style="margin-top:0">Игроки <span style="font-size:12px;color:#64748b;font-weight:normal">(нажмите на игрока для операции)</span></h3>
+    <div id="hostPlayersList"></div>
   </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">История операций</h3>
+    <div id="hostHistoryList"></div>
+  </div>
+</div>
+
+<!-- ЭКРАН ИГРОКА (ввод имени) -->
+<div id="screen-player-join" class="screen">
+  <header><div class="top-row"><h1>👤 Вход в игру <span id="joinGameCodeLabel" style="color:#38bdf8"></span></h1></div></header>
+  <div class="card" style="text-align:center;margin-top:20px">
+    <h3>Введите ваше имя</h3>
+    <p style="color:#94a3b8;font-size:13px">Оно будет отображаться у ведущего и в вашем кошельке</p>
+    <input id="playerNameInput" placeholder="Например, Олег" autocomplete="off">
+    <button class="btn success block" onclick="registerPlayer()">Войти в игру</button>
+  </div>
+</div>
+
+<!-- ЭКРАН ИГРОКА (кошелёк) -->
+<div id="screen-player-wallet" class="screen">
+  <header>
+    <div class="top-row">
+      <h1>👤 <span id="walletPlayerName"></span></h1>
+      <span style="font-size:12px;color:#94a3b8"><span id="connDot" class="status-dot"></span><span id="connText">Онлайн</span></span>
+    </div>
+  </header>
+
+  <div class="card" style="text-align:center">
+    <h3 style="margin-top:0">Кошелёк</h3>
+    <div id="walletBalance" class="balance" style="font-size:36px">—</div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h3 style="margin-top:0">Мой QR для оплаты</h3>
+    <div id="walletQR" style="margin:8px 0"></div>
+    <p style="color:#94a3b8;font-size:12px;margin-bottom:0">Покажите этот QR ведущему</p>
+  </div>
+
   <div class="card">
     <h3 style="margin-top:0">Мои операции</h3>
-    <div id="playerHistory"></div>
+    <div id="walletHistory"></div>
   </div>
 </div>
 
-<!-- МОДАЛ: ДОБАВИТЬ ИГРОКА -->
+<!-- МОДАЛ: QR ВХОДА -->
+<div id="modal-join-qr" class="modal">
+  <div class="modal-content" style="text-align:center">
+    <h3>Пригласить игроков</h3>
+    <p style="color:#94a3b8;font-size:13px;margin:4px 0">Игроки сканируют QR камерой телефона и вводят своё имя</p>
+    <div class="game-code-big" id="modalJoinCode"></div>
+    <div id="modalJoinQR" style="margin:8px 0"></div>
+    <div id="modalJoinUrl" style="font-size:11px;word-break:break-all;color:#64748b;margin-bottom:8px"></div>
+    <button class="btn secondary block" onclick="closeModal('modal-join-qr')">Закрыть</button>
+  </div>
+</div>
+
+<!-- МОДАЛ: ДОБАВИТЬ ИГРОКА (вручную) -->
 <div id="modal-add-player" class="modal">
   <div class="modal-content">
-    <h3>Новый игрок</h3>
+    <h3>Добавить игрока вручную</h3>
     <label>Имя</label>
-    <input id="newPlayerName" placeholder="Например, Аня">
+    <input id="newPlayerName" placeholder="Имя игрока">
     <label>Стартовый баланс</label>
     <input id="newPlayerBalance" type="number" value="1500">
-    <button class="btn success block" onclick="addPlayer()">Создать</button>
+    <button class="btn success block" onclick="addPlayerManually()">Создать</button>
     <button class="btn secondary block" onclick="closeModal('modal-add-player')">Отмена</button>
+  </div>
+</div>
+
+<!-- МОДАЛ: СКАНЕР -->
+<div id="modal-scanner" class="modal">
+  <div class="modal-content">
+    <h3>Сканировать QR игрока</h3>
+    <div id="qrReader"></div>
+    <button class="btn danger block" onclick="stopScan(); closeModal('modal-scanner')">Закрыть</button>
   </div>
 </div>
 
@@ -128,7 +181,7 @@
 <div id="modal-operation" class="modal">
   <div class="modal-content">
     <h3 id="opTitle">Операция</h3>
-    <p id="opPlayerInfo" style="color:#94a3b8;margin-top:4px"></p>
+    <p id="opPlayerInfo" style="color:#94a3b8;margin:2px 0 8px 0;font-size:14px"></p>
 
     <div class="op-types">
       <button data-type="bank-to-player" onclick="selectOpType(this,'bank-to-player')">Банк → Игрок</button>
@@ -155,7 +208,7 @@
       <button onclick="calcDigit('3')">3</button>
       <button class="wide" onclick="calcDigit('0')">0</button>
       <button class="back" onclick="calcBack()">⌫</button>
-      <button class="wide" onclick="calcClear()">C</button>
+      <button class="wide clear" onclick="calcClear()">C</button>
     </div>
 
     <button class="btn success block" onclick="executeOperation()">Провести</button>
@@ -164,116 +217,182 @@
 </div>
 
 <script>
-// ========== СОСТОЯНИЕ ==========
-let state = loadState();
-let currentScannedPlayer = null;
+// ================= КОНФИГ MQTT =================
+const MQTT_URL = 'wss://broker.emqx.io:8084/mqtt';
+const TOPIC_PREFIX = 'monopoly_bank_app_v3/';
+
+let mqttClient = null;
+let gameCode = null;
+let isHost = false;
+let myPlayerId = null;
+let hostState = { players: {}, transactions: {} };
+let playerGameState = null;
+
 let html5QrCode = null;
+let currentScannedPlayer = null;
 let opType = 'bank-to-player';
 let opTargetId = null;
 let calcValue = '';
 
-function defaultState() {
-  return {
-    sessionToken: Math.random().toString(36).slice(2, 10),
-    players: [],
-    transactions: []
-  };
+// ================= УТИЛИТЫ =================
+function makeCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let res = '';
+  for (let i = 0; i < 5; i++) res += chars[Math.floor(Math.random() * chars.length)];
+  return res;
 }
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem('monopoly_state');
-    if (raw) return JSON.parse(raw);
-  } catch(e) {}
-  return defaultState();
+function uid() { return 'P' + Math.random().toString(36).slice(2, 7).toUpperCase(); }
+function money(n) { return (n || 0).toLocaleString('ru-RU'); }
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-function saveState() {
-  localStorage.setItem('monopoly_state', JSON.stringify(state));
-}
-
-// ========== УТИЛИТЫ ==========
-function uid() {
-  return 'P' + Math.random().toString(36).slice(2, 7).toUpperCase();
-}
-
-function money(n) {
-  return n.toLocaleString('ru-RU');
-}
-
-function qrPayload(playerId) {
-  return `mono://player?id=${playerId}&token=${state.sessionToken}`;
-}
-
-function parseQR(text) {
-  try {
-    const url = new URL(text);
-    if (url.protocol !== 'mono:') return null;
-    const id = url.searchParams.get('id');
-    const token = url.searchParams.get('token');
-    if (token !== state.sessionToken) return { error: 'QR из другой игры' };
-    const player = state.players.find(p => p.id === id);
-    if (!player) return { error: 'Игрок не найден' };
-    return { player };
-  } catch(e) { return null; }
-}
-
-// ========== РЕНДЕР ==========
-function renderPlayers() {
-  const el = document.getElementById('playersList');
-  if (state.players.length === 0) {
-    el.innerHTML = '<div class="empty">Пока нет игроков</div>';
-    return;
+// ================= MQTT ПОДКЛЮЧЕНИЕ =================
+function connectMQTT(onConnect) {
+  if (mqttClient) {
+    try { mqttClient.end(true); } catch(e) {}
+    mqttClient = null;
   }
-  el.innerHTML = state.players.map(p => `
-    <div class="player-row">
-      <div>
-        <div style="font-weight:600">${p.name}</div>
-        <div style="font-size:12px;color:#64748b">${p.id}</div>
-      </div>
-      <div class="balance ${p.balance < 0 ? 'negative' : ''}">${money(p.balance)} ₽</div>
-    </div>
-  `).join('');
+  const clientId = 'mb_' + Math.random().toString(16).slice(2, 10);
+  mqttClient = mqtt.connect(MQTT_URL, { clientId, clean: true, reconnectPeriod: 2000 });
+
+  mqttClient.on('connect', () => {
+    updateConnStatus(true);
+    if (onConnect) onConnect();
+  });
+  mqttClient.on('reconnect', () => updateConnStatus(false));
+  mqttClient.on('close', () => updateConnStatus(false));
+  mqttClient.on('error', () => updateConnStatus(false));
+  return mqttClient;
+}
+function updateConnStatus(ok) {
+  const dot = document.getElementById('connDot');
+  const txt = document.getElementById('connText');
+  if (!dot) return;
+  dot.className = 'status-dot' + (ok ? '' : ' off');
+  txt.textContent = ok ? 'Онлайн' : 'Переподключение...';
 }
 
-function renderHistory() {
-  const el = document.getElementById('historyList');
-  if (state.transactions.length === 0) {
+// ================= СТАРТ / СОЗДАНИЕ ИГРЫ =================
+function createNewGame() {
+  gameCode = makeCode();
+  isHost = true;
+  hostState = { players: {}, transactions: {} };
+  localStorage.setItem('mb_host_code', gameCode);
+  saveHostState();
+  startHostMode();
+}
+
+function resumeHostGame() {
+  const code = localStorage.getItem('mb_host_code');
+  const raw = localStorage.getItem('mb_host_state_' + code);
+  if (!code || !raw) return;
+  gameCode = code;
+  isHost = true;
+  try { hostState = JSON.parse(raw); } catch(e) { hostState = { players:{}, transactions:{} }; }
+  startHostMode();
+}
+
+function saveHostState() {
+  if (!gameCode || !isHost) return;
+  localStorage.setItem('mb_host_code', gameCode);
+  localStorage.setItem('mb_host_state_' + gameCode, JSON.stringify(hostState));
+}
+
+function publishHostState() {
+  if (!mqttClient || !gameCode || !isHost) return;
+  mqttClient.publish(TOPIC_PREFIX + gameCode + '/state', JSON.stringify(hostState), { retain: true });
+}
+
+function startHostMode() {
+  showScreen('screen-host');
+  document.getElementById('hostCodeLabel').textContent = gameCode;
+
+  const stateTopic = TOPIC_PREFIX + gameCode + '/state';
+  const joinTopic = TOPIC_PREFIX + gameCode + '/join';
+
+  connectMQTT(() => {
+    mqttClient.subscribe([stateTopic, joinTopic], () => {
+      publishHostState();
+    });
+  });
+
+  mqttClient.on('message', (topic, payload) => {
+    if (topic === joinTopic) {
+      try {
+        const msg = JSON.parse(payload.toString());
+        if (msg && msg.id && msg.name) {
+          if (!hostState.players[msg.id]) {
+            hostState.players[msg.id] = { id: msg.id, name: msg.name, balance: 1500 };
+            saveHostState();
+            publishHostState();
+            renderHostUI();
+          }
+        }
+      } catch(e) {}
+    } else if (topic === stateTopic && !isHost) {
+      // not here
+    }
+  });
+
+  renderHostUI();
+}
+
+function renderHostUI() {
+  const players = Object.values(hostState.players || {});
+  const listEl = document.getElementById('hostPlayersList');
+  if (players.length === 0) {
+    listEl.innerHTML = '<div class="empty">Пока нет игроков. Нажмите «QR входа», чтобы пригласить, или «+ Игрок».</div>';
+  } else {
+    listEl.innerHTML = players.map(p => `
+      <div class="player-row" onclick="openOperationModal('${p.id}')">
+        <div>
+          <div style="font-weight:600">${escapeHtml(p.name)}</div>
+          <div style="font-size:11px;color:#64748b">${p.id}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="balance ${p.balance < 0 ? 'negative' : ''}">${money(p.balance)} ₽</div>
+          <div style="font-size:11px;color:#38bdf8">нажмите для операции</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  renderHostHistory();
+}
+
+function renderHostHistory() {
+  const el = document.getElementById('hostHistoryList');
+  const txs = Object.values(hostState.transactions || {}).sort((a,b) => b.timestamp - a.timestamp).slice(0, 30);
+  if (txs.length === 0) {
     el.innerHTML = '<div class="empty">Операций пока нет</div>';
     return;
   }
-  const items = [...state.transactions].reverse().slice(0, 30);
-  el.innerHTML = items.map(t => {
-    const fromName = t.from === 'BANK' ? 'Банк' : (state.players.find(p => p.id === t.from)?.name || t.from);
-    const toName = t.to === 'BANK' ? 'Банк' : (state.players.find(p => p.id === t.to)?.name || t.to);
+  const players = hostState.players || {};
+  el.innerHTML = txs.map(t => {
+    const fromName = t.from === 'BANK' ? 'Банк' : (players[t.from]?.name || t.from);
+    const toName = t.to === 'BANK' ? 'Банк' : (players[t.to]?.name || t.to);
     return `<div class="history-item">
-      <div>${fromName} → ${toName}<br><span style="color:#64748b;font-size:12px">${new Date(t.timestamp).toLocaleTimeString('ru-RU')}</span></div>
+      <div>${escapeHtml(fromName)} → ${escapeHtml(toName)}<br><span style="color:#64748b;font-size:11px">${new Date(t.timestamp).toLocaleTimeString('ru-RU')}</span></div>
       <div>${money(t.amount)} ₽</div>
     </div>`;
   }).join('');
 }
 
-function renderPlayerSelect() {
-  const sel = document.getElementById('playerSelect');
-  sel.innerHTML = state.players.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-  renderPlayerQR();
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 
-function renderPlayerQR() {
-  const sel = document.getElementById('playerSelect');
-  const id = sel.value;
-  const player = state.players.find(p => p.id === id);
-  const qrEl = document.getElementById('playerQR');
-  const balEl = document.getElementById('playerBalance');
-  const histEl = document.getElementById('playerHistory');
+// ================= ПРИГЛАСИТЕЛЬНЫЙ QR =================
+function getJoinUrl() {
+  return location.origin + location.pathname + '?game=' + gameCode;
+}
 
-  if (!player) {
-    qrEl.innerHTML = '<div class="empty">Сначала добавьте игрока</div>';
-    balEl.textContent = '—';
-    histEl.innerHTML = '';
-    return;
-  }
-
+function openJoinQRModal() {
+  document.getElementById('modalJoinCode').textContent = gameCode;
+  document.getElementById('modalJoinUrl').textContent = getJoinUrl();
+  const qrEl = document.getElementById('modalJoinQR');
   qrEl.innerHTML = '';
   if (window.QRCode) {
     const canvas = document.createElement('canvas');
@@ -281,57 +400,34 @@ function renderPlayerQR() {
     box.className = 'qr-box';
     box.appendChild(canvas);
     qrEl.appendChild(box);
-    QRCode.toCanvas(canvas, qrPayload(player.id), { width: 200, margin: 1 }, err => {
-      if (err) qrEl.innerHTML = '<div class="empty">Ошибка генерации QR</div>';
-    });
-  } else {
-    qrEl.innerHTML = '<div class="empty">Библиотека QR не загрузилась</div>';
+    QRCode.toCanvas(canvas, getJoinUrl(), { width: 220, margin: 1 });
   }
-
-  balEl.textContent = money(player.balance) + ' ₽';
-  balEl.className = 'balance ' + (player.balance < 0 ? 'negative' : '');
-
-  const txs = state.transactions.filter(t => t.from === player.id || t.to === player.id).reverse().slice(0, 20);
-  histEl.innerHTML = txs.length === 0
-    ? '<div class="empty">Нет операций</div>'
-    : txs.map(t => {
-        const isOut = t.from === player.id;
-        const other = isOut ? t.to : t.from;
-        const otherName = other === 'BANK' ? 'Банк' : (state.players.find(p => p.id === other)?.name || other);
-        return `<div class="history-item">
-          <div>${isOut ? '→' : '←'} ${otherName}</div>
-          <div class="${isOut ? 'amount-minus' : 'amount-plus'}">${isOut ? '-' : '+'}${money(t.amount)}</div>
-        </div>`;
-      }).join('');
+  document.getElementById('modal-join-qr').classList.add('active');
 }
 
-function renderAll() {
-  renderPlayers();
-  renderHistory();
-  renderPlayerSelect();
-}
-
-// ========== ДЕЙСТВИЯ ==========
-function openAddPlayer() {
+// ================= РУЧНОЕ ДОБАВЛЕНИЕ ИГРОКА =================
+function openAddPlayerModal() {
   document.getElementById('newPlayerName').value = '';
   document.getElementById('newPlayerBalance').value = 1500;
   document.getElementById('modal-add-player').classList.add('active');
 }
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove('active');
-}
-
-function addPlayer() {
+function addPlayerManually() {
   const name = document.getElementById('newPlayerName').value.trim();
-  const balance = parseInt(document.getElementById('newPlayerBalance').value, 10) || 0;
+  const bal = parseInt(document.getElementById('newPlayerBalance').value, 10) || 0;
   if (!name) { alert('Введите имя'); return; }
-  state.players.push({ id: uid(), name, balance });
-  saveState();
-  renderAll();
+  const id = uid();
+  hostState.players[id] = { id, name, balance: bal };
+  saveHostState();
+  publishHostState();
+  renderHostUI();
   closeModal('modal-add-player');
 }
 
+// ================= СКАНЕР QR =================
+function openScannerModal() {
+  document.getElementById('modal-scanner').classList.add('active');
+  startScan();
+}
 function startScan() {
   if (html5QrCode) return;
   html5QrCode = new Html5Qrcode("qrReader");
@@ -340,7 +436,8 @@ function startScan() {
     { fps: 10, qrbox: { width: 220, height: 220 } },
     (decodedText) => {
       stopScan();
-      handleScanResult(decodedText);
+      closeModal('modal-scanner');
+      handleScannedQR(decodedText);
     },
     () => {}
   ).catch(err => {
@@ -348,41 +445,43 @@ function startScan() {
     html5QrCode = null;
   });
 }
-
 function stopScan() {
   if (html5QrCode) {
     html5QrCode.stop().then(() => { html5QrCode = null; }).catch(() => { html5QrCode = null; });
   }
 }
-
-function handleScanResult(text) {
-  const res = parseQR(text);
-  if (!res) { alert('Это не QR нашей игры'); return; }
-  if (res.error) { alert(res.error); return; }
-  currentScannedPlayer = res.player;
-  openOperationModal(res.player);
+function handleScannedQR(text) {
+  try {
+    const obj = JSON.parse(text);
+    if (obj.g !== gameCode) { alert('Это QR из другой игры'); return; }
+    if (!hostState.players[obj.p]) { alert('Игрок не найден'); return; }
+    openOperationModal(obj.p);
+  } catch(e) {
+    alert('Это не QR игрока');
+  }
 }
 
-function openOperationModal(player) {
+// ================= ОПЕРАЦИЯ =================
+function openOperationModal(playerId) {
+  const player = hostState.players[playerId];
+  if (!player) return;
   currentScannedPlayer = player;
   opType = 'bank-to-player';
   opTargetId = null;
   calcValue = '';
 
-  document.getElementById('opTitle').textContent = 'Операция';
-  document.getElementById('opPlayerInfo').textContent = `${player.name} · баланс ${money(player.balance)} ₽`;
+  document.getElementById('opTitle').textContent = 'Операция: ' + player.name;
+  document.getElementById('opPlayerInfo').textContent = 'Баланс: ' + money(player.balance) + ' ₽';
   document.getElementById('calcDisplay').textContent = '0';
 
-  // Тип операции
   document.querySelectorAll('.op-types button').forEach(b => {
     b.classList.toggle('active', b.dataset.type === opType);
   });
 
-  // Получатели
   const targetList = document.getElementById('targetList');
-  targetList.innerHTML = state.players
+  targetList.innerHTML = Object.values(hostState.players)
     .filter(p => p.id !== player.id)
-    .map(p => `<button data-id="${p.id}" onclick="selectTarget(this,'${p.id}')">${p.name}</button>`)
+    .map(p => `<button onclick="selectTarget(this,'${p.id}')">${escapeHtml(p.name)}</button>`)
     .join('');
   document.getElementById('targetWrap').style.display = 'none';
 
@@ -391,18 +490,14 @@ function openOperationModal(player) {
 
 function selectOpType(btn, type) {
   opType = type;
-  document.querySelectorAll('.op-types button').forEach(b => {
-    b.classList.toggle('active', b === btn);
-  });
+  document.querySelectorAll('.op-types button').forEach(b => b.classList.toggle('active', b === btn));
   document.getElementById('targetWrap').style.display = (type === 'player-to-player') ? 'block' : 'none';
   if (type !== 'player-to-player') opTargetId = null;
 }
 
 function selectTarget(btn, id) {
   opTargetId = id;
-  document.querySelectorAll('#targetList button').forEach(b => {
-    b.classList.toggle('active', b === btn);
-  });
+  document.querySelectorAll('#targetList button').forEach(b => b.classList.toggle('active', b === btn));
 }
 
 function calcDigit(d) {
@@ -411,12 +506,10 @@ function calcDigit(d) {
   calcValue += d;
   document.getElementById('calcDisplay').textContent = calcValue || '0';
 }
-
 function calcBack() {
   calcValue = calcValue.slice(0, -1);
   document.getElementById('calcDisplay').textContent = calcValue || '0';
 }
-
 function calcClear() {
   calcValue = '';
   document.getElementById('calcDisplay').textContent = '0';
@@ -425,51 +518,155 @@ function calcClear() {
 function executeOperation() {
   const amount = parseInt(calcValue || '0', 10);
   if (!amount || amount <= 0) { alert('Введите сумму'); return; }
-  const p = currentScannedPlayer;
-  if (!p) return;
-
-  const player = state.players.find(x => x.id === p.id);
+  const player = currentScannedPlayer;
   if (!player) return;
+
+  const txId = 'T' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
   if (opType === 'bank-to-player') {
     player.balance += amount;
-    state.transactions.push({ id: crypto.randomUUID?.() || Date.now(), from: 'BANK', to: player.id, amount, timestamp: Date.now() });
+    hostState.transactions[txId] = { from: 'BANK', to: player.id, amount, timestamp: Date.now() };
   } else if (opType === 'player-to-bank') {
     if (player.balance < amount) { alert('Недостаточно средств'); return; }
     player.balance -= amount;
-    state.transactions.push({ id: crypto.randomUUID?.() || Date.now(), from: player.id, to: 'BANK', amount, timestamp: Date.now() });
+    hostState.transactions[txId] = { from: player.id, to: 'BANK', amount, timestamp: Date.now() };
   } else if (opType === 'player-to-player') {
     if (!opTargetId) { alert('Выберите получателя'); return; }
-    const target = state.players.find(x => x.id === opTargetId);
+    const target = hostState.players[opTargetId];
     if (!target) { alert('Получатель не найден'); return; }
     if (player.balance < amount) { alert('Недостаточно средств'); return; }
     player.balance -= amount;
     target.balance += amount;
-    state.transactions.push({ id: crypto.randomUUID?.() || Date.now(), from: player.id, to: target.id, amount, timestamp: Date.now() });
+    hostState.transactions[txId] = { from: player.id, to: target.id, amount, timestamp: Date.now() };
   }
 
-  saveState();
-  renderAll();
+  saveHostState();
+  publishHostState();
+  renderHostUI();
   closeModal('modal-operation');
 }
 
-function resetGame() {
-  if (!confirm('Начать новую игру? Все игроки и операции будут удалены.')) return;
-  state = defaultState();
-  saveState();
-  renderAll();
+// ================= РЕЖИМ ИГРОКА =================
+function joinByCodeFromStart() {
+  const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+  if (!code || code.length < 4) { alert('Введите код игры'); return; }
+  location.href = location.pathname + '?game=' + code;
 }
 
-function switchTab(tab) {
-  document.getElementById('screen-bank').classList.toggle('active', tab === 'bank');
-  document.getElementById('screen-player').classList.toggle('active', tab === 'player');
-  document.getElementById('nav-bank').classList.toggle('active', tab === 'bank');
-  document.getElementById('nav-player').classList.toggle('active', tab === 'player');
-  if (tab === 'player') renderPlayerQR();
+function startPlayerMode(code) {
+  gameCode = code;
+  isHost = false;
+  const stateTopic = TOPIC_PREFIX + code + '/state';
+  const joinTopic = TOPIC_PREFIX + code + '/join';
+
+  showScreen('screen-player-join');
+  document.getElementById('joinGameCodeLabel').textContent = code;
+
+  connectMQTT(() => {
+    mqttClient.subscribe(stateTopic, () => {
+      // Если уже был сохранён ID игрока — проверим, есть ли он в игре
+      const savedId = localStorage.getItem('mb_player_' + code);
+      if (savedId) {
+        myPlayerId = savedId;
+      }
+    });
+  });
+
+  mqttClient.on('message', (topic, payload) => {
+    if (topic === stateTopic) {
+      try {
+        const st = JSON.parse(payload.toString());
+        playerGameState = st;
+        if (myPlayerId && st.players && st.players[myPlayerId]) {
+          showScreen('screen-player-wallet');
+          renderPlayerWallet();
+        }
+      } catch(e) {}
+    }
+  });
 }
 
-// ========== СТАРТ ==========
-renderAll();
+function registerPlayer() {
+  const name = document.getElementById('playerNameInput').value.trim();
+  if (!name) { alert('Введите имя'); return; }
+  myPlayerId = uid();
+  localStorage.setItem('mb_player_' + gameCode, myPlayerId);
+  const joinTopic = TOPIC_PREFIX + gameCode + '/join';
+  if (mqttClient && mqttClient.connected) {
+    mqttClient.publish(joinTopic, JSON.stringify({ id: myPlayerId, name }));
+  } else {
+    alert('Нет соединения с сервером. Подождите пару секунд и попробуйте снова.');
+  }
+}
+
+function renderPlayerWallet() {
+  if (!playerGameState || !myPlayerId) return;
+  const p = playerGameState.players?.[myPlayerId];
+  if (!p) return;
+
+  document.getElementById('walletPlayerName').textContent = p.name;
+  const balEl = document.getElementById('walletBalance');
+  balEl.textContent = money(p.balance) + ' ₽';
+  balEl.className = 'balance ' + (p.balance < 0 ? 'negative' : '');
+
+  // Личный QR игрока
+  const qrEl = document.getElementById('walletQR');
+  qrEl.innerHTML = '';
+  if (window.QRCode) {
+    const canvas = document.createElement('canvas');
+    const box = document.createElement('div');
+    box.className = 'qr-box';
+    box.appendChild(canvas);
+    qrEl.appendChild(box);
+    const payload = JSON.stringify({ g: gameCode, p: myPlayerId });
+    QRCode.toCanvas(canvas, payload, { width: 200, margin: 1 });
+  }
+
+  // История игрока
+  const histEl = document.getElementById('walletHistory');
+  const players = playerGameState.players || {};
+  const txs = Object.values(playerGameState.transactions || {})
+    .filter(t => t.from === myPlayerId || t.to === myPlayerId)
+    .sort((a,b) => b.timestamp - a.timestamp)
+    .slice(0, 30);
+
+  if (txs.length === 0) {
+    histEl.innerHTML = '<div class="empty">Операций пока нет</div>';
+  } else {
+    histEl.innerHTML = txs.map(t => {
+      const isOut = t.from === myPlayerId;
+      const otherId = isOut ? t.to : t.from;
+      const otherName = otherId === 'BANK' ? 'Банк' : (players[otherId]?.name || otherId);
+      return `<div class="history-item">
+        <div>${isOut ? '→' : '←'} ${escapeHtml(otherName)}<br><span style="color:#64748b;font-size:11px">${new Date(t.timestamp).toLocaleTimeString('ru-RU')}</span></div>
+        <div class="${isOut ? 'amount-minus' : 'amount-plus'}">${isOut ? '-' : '+'}${money(t.amount)} ₽</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ================= ВЫХОД / ИНИЦИАЛИЗАЦИЯ =================
+function exitToStart() {
+  if (mqttClient) { try { mqttClient.end(true); } catch(e) {} mqttClient = null; }
+  localStorage.removeItem('mb_host_code');
+  location.href = location.pathname;
+}
+
+(function init() {
+  // Проверка, есть ли сохранённая игра ведущего
+  const savedHostCode = localStorage.getItem('mb_host_code');
+  if (savedHostCode && localStorage.getItem('mb_host_state_' + savedHostCode)) {
+    document.getElementById('resumeWrap').style.display = 'block';
+  }
+
+  const params = new URLSearchParams(location.search);
+  const game = params.get('game');
+  if (game) {
+    startPlayerMode(game.toUpperCase());
+  } else {
+    showScreen('screen-start');
+  }
+})();
 </script>
 </body>
 </html>
